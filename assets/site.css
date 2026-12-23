@@ -1,0 +1,113 @@
+/* Shared by the homepage and the writing pages: paper, ink, type, header, footer. */
+
+@font-face {
+  font-family: "Figtree";
+  src: url("../blog/fonts/figtree-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../blog/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* The two colours come out of the painting: fir, and the one maple. */
+:root {
+  color-scheme: light;
+  --paper: #fdfdfc;
+  --panel: #f3f4f2;
+  --heading: #15181a;
+  --ink: #383e41;
+  --ink-soft: #686f73;
+  --fir: #2f5546;
+  --fir-faint: #c3cec7;
+  --maple: #bf5226;
+  --rule: rgba(21, 24, 26, .12);
+  --underline: rgba(21, 24, 26, .28);
+  --on-day: block;
+  --on-night: none;
+  --font: "Figtree", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --edge: clamp(20px, 4.2vw, 60px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0e1214;
+    --panel: #181e21;
+    --heading: #eceeeb;
+    --ink: #bcc4c5;
+    --ink-soft: #8c9698;
+    --fir: #8db8a3;
+    --fir-faint: #35463f;
+    --maple: #ea8c55;
+    --rule: rgba(236, 238, 235, .14);
+    --underline: rgba(236, 238, 235, .32);
+    --on-day: none;
+    --on-night: block;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1214;
+  --panel: #181e21;
+  --heading: #eceeeb;
+  --ink: #bcc4c5;
+  --ink-soft: #8c9698;
+  --fir: #8db8a3;
+  --fir-faint: #35463f;
+  --maple: #ea8c55;
+  --rule: rgba(236, 238, 235, .14);
+  --underline: rgba(236, 238, 235, .32);
+  --on-day: none;
+  --on-night: block;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; scroll-behavior: smooth; background: var(--paper); transition: background-color 1s ease; -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; color: var(--ink); font: 400 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3, p, figure, ul, blockquote { margin: 0; }
+h1, h2, h3 { color: var(--heading); font-weight: 500; text-wrap: balance; }
+p { text-wrap: pretty; }
+img { display: block; max-width: 100%; height: auto; }
+::selection { background: var(--fir-faint); }
+a { color: var(--heading); text-decoration: underline; text-decoration-color: var(--underline); text-decoration-thickness: 1px; text-underline-offset: .25em; transition: text-decoration-color .2s ease, color .2s ease; }
+a:hover { text-decoration-color: var(--maple); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--maple); outline-offset: 4px; border-radius: 2px; }
+.on-day { display: var(--on-day); }
+.on-night { display: var(--on-night); }
+
+.skip-link { position: fixed; top: 12px; left: 12px; z-index: 100; padding: 9px 14px; border-radius: 4px; background: var(--heading); color: var(--paper); font-size: 14px; text-decoration: none; transform: translateY(-180%); }
+.skip-link:focus { transform: none; }
+
+.site-header { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; max-width: 1320px; margin: 0 auto; padding: 22px var(--edge); font-size: 16px; }
+.site-header a { color: var(--ink-soft); text-decoration: none; }
+.site-header a:hover, .site-header a[aria-current] { color: var(--heading); }
+.site-name { font-weight: 500; white-space: nowrap; }
+.site-header .site-name { color: var(--heading); }
+.site-header nav { display: flex; align-items: center; gap: 28px; }
+[data-theme-toggle] { appearance: none; display: grid; place-items: center; width: 36px; height: 36px; margin: -6px -9px -6px -8px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-soft); cursor: pointer; }
+[data-theme-toggle]:hover { color: var(--heading); }
+[data-theme-toggle] svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme-toggle] .moon { display: var(--on-day); }
+[data-theme-toggle] .sun { display: var(--on-night); }
+
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 28px; max-width: 1320px; margin: 0 auto; padding: 28px var(--edge) 48px; color: var(--ink-soft); font-size: 15px; }
+.site-footer a { color: inherit; }
+
+@media (max-width: 560px) {
+  body { font-size: 16.5px; }
+  .site-header { padding-block: 16px; font-size: 15px; }
+  .site-header nav { gap: 16px; }
+  .site-header nav a[href$="#contact"] { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
