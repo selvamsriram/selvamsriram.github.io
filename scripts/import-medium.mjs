@@ -311,3 +311,4 @@ const main = async () => {
 };
 
 await main();
+await import('./stamp.mjs');

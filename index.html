@@ -18,10 +18,10 @@
   <link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
   <script>try { const theme = localStorage.getItem('theme'); if (theme) document.documentElement.dataset.theme = theme; } catch {}</script>
   <link rel="preload" href="blog/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/islet.bin" as="fetch" crossorigin>
-  <link rel="modulepreload" href="assets/islet.js">
-  <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="assets/home.css">
+  <link rel="preload" href="assets/islet.bin?v=00dd3679" as="fetch" crossorigin>
+  <link rel="modulepreload" href="assets/islet.js?v=1f495453">
+  <link rel="stylesheet" href="assets/site.css?v=555e7c97">
+  <link rel="stylesheet" href="assets/home.css?v=60a7ff19">
   <noscript><style>.plate canvas { display: none; }</style></noscript>
 </head>
 <body>
@@ -41,15 +41,15 @@
   <main id="main">
     <section class="hero" id="index">
       <div class="plate" data-islet>
-        <canvas role="img" aria-label="A painted islet with firs and a red maple, standing in a still lake. It is unfinished: the edges are bare paper."></canvas>
-        <noscript><img class="on-day" src="assets/islet-day.webp" alt="" width="1800" height="960"><img class="on-night" src="assets/islet-night.webp" alt="" width="1800" height="960"></noscript>
+        <canvas role="img" aria-label="A painting of a small rocky islet with firs, and three small fish in the lake beside it. Part of it, the fish included, is made up."></canvas>
+        <noscript><img class="on-day" src="assets/islet-day.webp?v=f0f0a864" alt="" width="1800" height="960"><img class="on-night" src="assets/islet-night.webp?v=079b9f9c" alt="" width="1800" height="960"></noscript>
       </div>
       <div class="hero-foot">
         <div class="hero-text">
           <h1>I’m Sriram Selvam. I work on what language models look up, what they remember and what they cite.</h1>
           <p>At Microsoft AI, I lead engineering for Bing AI Overviews, and was a founding engineer on Bing’s generative search. Outside of work, I publish research on retrieval, evaluation, memorization and privacy with Anneswa Ghosh.</p>
         </div>
-        <figure class="recall" data-recall data-step="3">
+        <figure class="recall" data-recall>
           <div class="recall-chart">
             <svg viewBox="0 0 340 132" aria-hidden="true">
               <path class="recall-axis" d="M14 104H326"/>
@@ -63,7 +63,8 @@
             </svg>
             <input type="range" min="0" max="4" step="1" value="3" aria-label="Times the model has seen the text" aria-valuetext="25 times, 51.2% recalled">
           </div>
-          <figcaption><strong data-recall-share>51.2%</strong> <span data-recall-text>of this scene is painted. That’s the share of passages a model could finish almost word for word after 25 repeats.</span> <a href="#panorama">From PANORAMA</a></figcaption>
+          <figcaption><p data-recall-text><strong>51.2%</strong> of the original is here, the share of passages a model could finish almost word for word after 25 repeats. The rest is made up.</p><p class="links"><button type="button" data-reveal hidden>Show what it made up</button><a href="#panorama">From PANORAMA</a></p>
+            <div class="fill" role="radiogroup" aria-labelledby="fill-with" data-fill hidden><span id="fill-with">Fill the gaps with</span><label><input type="radio" name="fill" value="fish" checked>fish</label><label><input type="radio" name="fill" value="boat">a boat</label><label><input type="radio" name="fill" value="nothing">nothing</label></div></figcaption>
         </figure>
       </div>
     </section>
@@ -225,7 +226,7 @@
     <section class="band contact" id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title">Contact</h2>
       <div class="entry">
-        <img class="when portrait" src="assets/img/sriram.webp" alt="Sriram Selvam" width="96" height="96" loading="lazy" decoding="async">
+        <img class="when portrait" src="assets/img/sriram.webp?v=c6f80eaa" alt="Sriram Selvam" width="96" height="96" loading="lazy" decoding="async">
         <div class="what">
           <p class="invite">If you’re working on retrieval, tool use, evidence quality or privacy in AI systems, I’d love to hear from you.</p>
           <p class="invite"><a href="mailto:selvamsriram@gmail.com">selvamsriram@gmail.com</a></p>
@@ -236,7 +237,7 @@
   </main>
 
   <footer class="site-footer"><span>© 2026 Sriram Selvam</span><span>Redmond, Washington</span></footer>
-  <script src="assets/site.js"></script>
-  <script type="module" src="assets/home.js" onerror="document.querySelector('[data-islet]').classList.add('is-still')"></script>
+  <script src="assets/site.js?v=ad5f63e1"></script>
+  <script type="module" src="assets/home.js?v=e83ce180" onerror="document.querySelector('[data-islet]').classList.add('is-still')"></script>
 </body>
 </html>

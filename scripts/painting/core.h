@@ -23,7 +23,7 @@ static float vn(V p){int X=floorf(p.x),Y=floorf(p.y),Z=floorf(p.z);float fx=p.x-
 static float fbm(V p,int o){float s=0,a=.5,n=0;for(int i=0;i<o;i++){s+=a*vn(p);n+=a;p=V(p.x*2.03f+7.1f,p.y*2.01f+3.7f,p.z*2.02f+1.3f);a*=.5;}return s/n;}
 
 struct Stone{V c,r;float m[9];float seed;vector<V> pn;vector<float> pd;float sz,facet,crack;V a,b,lich;float lichA,moss,band;};
-static vector<Stone> S;  // 0..4 cairn (base->top), 5.. others
+static vector<Stone> S;  // the islet's three masses, then the loose stones
 static float rnd(unsigned&s){s=s*1664525u+1013904223u;return (s>>8)/16777216.f;}
 static void mk(V c,V r,float yaw,float pitch,float roll,int seed,int np,float facet,float crack,V a,V b,V lich,float lichA,float moss,float band){
  Stone s;s.c=c;s.r=r;s.seed=seed*17.3f;s.sz=cbrtf(r.x*r.y*r.z);s.facet=facet;s.crack=crack;s.a=a;s.b=b;s.lich=lich;s.lichA=lichA;s.moss=moss;s.band=band;
