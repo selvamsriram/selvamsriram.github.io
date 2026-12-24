@@ -8,11 +8,15 @@ What isn't recalled is made up.
 firs and stones, and something in the lake that was never there. Each world is covered in brush strokes,
 about 130,000 in all.
 
-**What fills the gaps.** The page offers three fillings: three small fish (the default), a boat, or nothing,
-which leaves bare paper. All of them come from one file. Every invented stroke is tagged `ALWAYS`,
-`WITH_FISH` or `WITH_BOAT` in `islet.cpp`, and `fill()` in `assets/islet.js` picks between them. The fish
-are stored around their own middle, eight times life size, and the shader makes them swim. To add another
-filling, give it a tag, a radio button in `index.html` and its captions in `assets/home.js`.
+**The fish.** There were never any. They are stored around their own middle, eight times life size, and the
+shader makes them swim.
+
+**The rock.** It should read as one stone, not as tiles. So neighbouring strokes take their light from the
+broad shape beneath them, run along an edge and never across it, and end where the stone does. The first
+`MASSES` stones make up the islet, and it should slope into the lake at both ends. The rest lie loose around
+it. A loose stone has to be in the list of moments in `main()`, or it is never drawn. `world()`
+sets the dice (`state`) again after the rock, before the bushes, before the grass and before the lake, so
+one of them can change without moving the others.
 
 ```sh
 clang++ -O3 -ffast-math -march=native -std=c++17 -o islet islet.cpp
@@ -23,14 +27,19 @@ node ../stamp.mjs    # new URLs for whatever changed in assets/, so no browser s
 **What is recalled.** Every stroke of the original has a `rank`, from 0 to 1. Recalling 51.2% shows the
 original's strokes ranked below .512. An invented stroke disappears when the original reaches the same
 spot. Ranks follow visible painted area, not the number of strokes, so 51.2% looks like 51.2%. Seen from
-the front, the four stops measure 9.0, 35.4, 39.6 and 51.2% of the painted pixels. After changing the
+the front, the four stops measure 8.8, 35.3, 39.2 and 51.3% of the painted pixels. After changing the
 scene, count them again and update `counted()`: render with `reveal` off and on, and the pixels that don't
-change are the original's. No tree, stone or boat is ever half there at a stop.
+change are the original's. No tree or stone is ever half there at a stop, and the lake is recalled a little
+after the islet (`LAKE`), so that at 51.2% the line falls in the water.
 
 **How the page opens.** The browser does it, and nothing in the file is about it. The finished picture is drawn
-out of sight, and one wide brush zigzags down the paper without lifting: first come its colours, dragged
-along the stroke, then everything in it as the paint settles. The corners are the `ZIGZAG` table in
-`assets/islet.js`.
+out of sight, and one wide brush paints it on, zigzagging down the paper without lifting. `drag()` in
+`assets/islet.js` moves a hand along the `ZIGZAG` table and pulls 72 clumps of hair behind it, each on its own
+length, so they bend, lag and flip over at the turns. `SWIPE_FS` lays paint where the tips have been: how wet,
+which way, how thick. `WIPE_FS` gives it the picture's colours, dragged along the stroke and carried on over
+bare paper, and lights its ridges. As each hair's paint dries, the picture comes through.
+Each hair also feels for the picture beneath it, a little early or late, and leaves no paint where the paper
+stays white. So the `ZIGZAG` turns sit near the picture's outline. Move them if the outline changes.
 
 `score` in `islet.cpp` isn't in the file either. It only fixes the order strokes are handled in, and with it
 which random number each one gets, so changing a score reshuffles the invented picture.

@@ -7,8 +7,7 @@
    is what a model might make up. "Recall 51.2%" means the first 51.2% of the
    original's strokes, and the invented picture wherever those run out. */
 
-const ROCK = 0, FIR = 1, GRASS = 2, LEAF = 3, WOOD = 4, WATER = 5, GLINT = 6, BOAT = 7, FISH = 8;
-const FILLINGS = ['nothing', 'fish', 'boat'];         // what the invented picture puts in the water
+const ROCK = 0, FIR = 1, GRASS = 2, LEAF = 3, WOOD = 4, WATER = 5, GLINT = 6, FISH = 7;
 const TEXELS = 2, ROW = 1024;                        // strokes per texture row
 const STOPS = [0, .088, .352, .4, .512, 1], CODES = [0, 22, 90, 102, 131, 255];
 
@@ -19,9 +18,7 @@ uniform usampler2D strokes;
 uniform vec3 eye, right, up, fwd;
 uniform vec2 lens;               // projection scale x, y
 uniform vec2 shift;
-uniform float laid, total, soft, time, sun, night, live, el, show, lantern;
-uniform vec3 filled;             // how much of the invented picture is there: all of it, its fish, its boat
-uniform vec3 lamp;
+uniform float laid, total, soft, time, sun, night, live, el, show;
 uniform float shore[64];         // where the lake ends, all the way round
 out vec2 st; out vec3 tint; out float alpha, seed, relief;
 
@@ -35,7 +32,7 @@ void main(){
   ivec2 at = ivec2(int(id % ${ROW}u) * ${TEXELS}, int(id / ${ROW}u));
   uvec4 a = texelFetch(strokes, at, 0), b0 = texelFetch(strokes, at + ivec2(1, 0), 0);
   vec3 p = vec3(float(a.x & 65535u), float(a.x >> 16), float(a.y & 65535u)) / 8192. - 4.;
-  int kind = int(b0.z & 15u), member = int(b0.z >> 6), layer = int(a.y >> 19) & 3;
+  int kind = int(b0.z & 15u), member = int(b0.z >> 4), layer = int(a.y >> 19) & 3;
   float ao = float((a.y >> 21) & 7u) / 7.;
   vec4 dirs = vec4(a.z & 255u, (a.z >> 8) & 255u, (a.z >> 16) & 255u, a.z >> 24) / 255.; vec3 n = unfold(dirs.xy), t = unfold(dirs.zw);
   vec3 c = vec3(float(a.w & 255u), float((a.w >> 8) & 255u), float((a.w >> 16) & 255u)) / 255.;
@@ -47,17 +44,12 @@ void main(){
   if (made) down = 1. - down;
   if (made && (kind == ${ROCK} || kind == ${GRASS})) down *= mix(1., smoothstep(.030, .046, rank - laid), show);   // a clean edge when lifted
   float pale = made ? show : 0.;
-  if (made) { uint only = (b0.z >> 4) & 3u; float there = only == 0u ? filled.x : only == 1u ? min(filled.x, filled.y) : min(filled.x, filled.z); down = min(down, clamp(there * 1.7 - seed * .7, 0., 1.)); }
   alpha = 1.;
 
   // the wind only reaches what bends
   if (kind == ${FIR} || kind == ${GRASS} || kind == ${LEAF}) {
     float h = max(p.y - .35, 0.), g = sin(time * .7 + p.x * 1.3) * .6 + sin(time * 1.7 + p.x * 4. + seed * 3.) * .4;
     p.x += live * g * (kind == ${FIR} ? .0065 * h * h : .006);
-  }
-  if (kind == ${BOAT}) {                               // riding at its mooring
-    float roll = live * (.020 * sin(time * .62) + .009 * sin(time * 1.31 + 1.));
-    p.y += live * .008 * sin(time * .83 + .6); p.x += roll * p.y * .5; p.z += roll * p.y;
   }
   float s = clamp(sun, 0., 2.), lit = s < 1. ? mix(suns.x, suns.y, s) : mix(suns.y, suns.z, s - 1.);
 
@@ -89,9 +81,8 @@ void main(){
     vec2 u = vec2(dot(d, right), dot(d, up)), v = vec2(dot(b, right), dot(b, up));
     float lu = length(u);
     dir = lu > .02 ? u / lu : vec2(1., 0.);
-    if (kind == ${BOAT}) { if (dot(m, view) < .0) down = 0.; size = vec2(len * max(lu, .12), wid * max(length(v), .14)); }
-    else size = vec2(len * max(lu, kind == ${ROCK} ? .26 : .45), wid * (kind == ${ROCK} ? max(length(v), .24) : 1.));
-    if (kind == ${ROCK}) { float f = dot(m, view); if (f < -.04) down = 0.; size *= smoothstep(-.10, .16, f) * .5 + .5; }
+    size = vec2(len * max(lu, kind == ${ROCK} ? .26 : .45), wid * (kind == ${ROCK} ? max(length(v), .24) : 1.));
+    if (kind == ${ROCK}) { float f = dot(m, view); if (f < .02) down = 0.; size *= smoothstep(-.02, .30, f) * .65 + .35; }
   }
   vec3 rel = q - eye;
 
@@ -104,9 +95,6 @@ void main(){
   if (kind == ${FIR} || kind == ${LEAF} || kind == ${GRASS}) back = .10 * ao;    // light through leaves
   vec3 col = c * (sunC * (lit + back) + (skyC + bounce) * (.14 + .86 * ao));
 
-  if (kind == ${BOAT} && layer == 3) col += night * vec3(2.8, 1.25, .28);        // the lantern, and what it reaches
-  { vec3 to = lamp - p; float far = dot(to, to); col += c * night * lantern * vec3(2.3, 1.05, .30) * (water ? .35 : .30 + .70 * clamp(dot(n, to) / sqrt(far + 1e-4), 0., 1.)) / (1. + far * 26.) * .9; }
-  if (kind == ${BOAT} && layer == 0) { col = vec3(3.2, 1.5, .42); alpha = night * lantern * .13 * (1. + .12 * sin(time * 5.3 + seed * 9.) * live); }
   if (water) {
     float far = clamp(dot(q, -normalize(vec3(fwd.x, 0., fwd.z))) * -.16 + .45, 0., 1.);
     vec3 sky = mix(vec3(.66, .77, .80), vec3(.045, .080, .125), night);
@@ -126,15 +114,15 @@ void main(){
     size = vec2(max(size.x, size.y) * (1.10 + .7 * seed), max(min(size.x, size.y) * .82, .018));
     vec3 lake = mix(vec3(.105, .205, .225), vec3(.008, .018, .030), night);
     col = mix(col * vec3(.66, .78, .80), lake, .30 + .10 * deep);
-    alpha = (kind == ${BOAT} && layer == 0 ? alpha : .86 - .16 * deep) * smoothstep(e + .5, e - .1, r);
+    alpha = (.86 - .16 * deep) * smoothstep(e + .5, e - .1, r);
   }
 
   float z = dot(rel, fwd);
   vec2 c0 = vec2(dot(rel, right), dot(rel, up)) / z;
   size = size / z * .5;
   float u = corner.x, along = -1. + (u + 1.) * down;     // strokes are pulled, not faded in
-  float bend = (hash(seed * 91.) - .5) * (kind == ${BOAT} || kind == ${FISH} ? .02 : kind == ${ROCK} || water ? .10 : .32);
-  float taper = kind == ${GRASS} ? mix(1., .25, u * .5 + .5) : kind == ${FIR} ? mix(1., .55, u * .5 + .5) : 1.;
+  float bend = (hash(seed * 91.) - .5) * (kind == ${FISH} ? .02 : kind == ${ROCK} || water ? .10 : .32);
+  float taper = kind == ${ROCK} ? mix(1., .70, u * .5 + .5) : kind == ${GRASS} ? mix(1., .25, u * .5 + .5) : kind == ${FIR} ? mix(1., .55, u * .5 + .5) : 1.;
   vec2 nor = vec2(-dir.y, dir.x);
   c0 += dir * along * size.x + nor * (corner.y * size.y * taper + bend * size.x * (along * along - .33));
   col = 1. - exp(-col * mix(1.28, 1.9, night));
@@ -144,7 +132,7 @@ void main(){
   { vec3 paper = mix(vec3(.992, .992, .988), vec3(.055, .071, .078), night); float g = dot(tint, vec3(.3, .59, .11));
     vec3 wash = mix(paper - vec3(.035, .030, .026) - (1. - g) * vec3(.27, .255, .245), paper + vec3(.012, .016, .019) + g * vec3(.17, .20, .22), night);
     tint = mix(tint, wash, pale); }
-  relief = dot(nor, normalize(vec2(-.62, .78))) * (water || kind == ${FISH} ? .12 : kind == ${BOAT} ? .5 : 1.) * (1. - pale * .6) * smoothstep(.0015, .010, size.y);   // only where there is paint enough
+  relief = dot(nor, normalize(vec2(-.62, .78))) * (water || kind == ${FISH} ? .12 : kind == ${ROCK} ? .62 : 1.) * (1. - pale * .6) * smoothstep(.0015, .010, size.y);   // only where there is paint enough
   st = vec2(u, corner.y);
   gl_Position = down <= 0. || alpha < .02 ? vec4(9., 9., 9., 1.) : vec4(c0 * lens + shift, 0., 1.);
 }`;
@@ -165,95 +153,117 @@ void main(){
   o = vec4(clamp(c, 0., 1.) * a, a);
 }`;
 
-/* The opening. The finished picture is drawn out of sight, and one wide flat brush wipes it onto the
+/* The opening. The finished picture is drawn out of sight, and one wide flat brush paints it onto the
    paper. It lands at the top of the tallest fir and zigzags down to the foot of the lake without
    lifting. Its corners are in the picture's own units, with the middle at 0, 0. */
-const ZIGZAG = [                                       // where the brush turns, half its width, and seconds to get there
-  [.10, 2.06, .44, 0],
-  [-1.40, 1.45, .56, .28],
-  [1.45, .82, .66, .34],
-  [-3.70, -.30, .74, .47],
-  [3.75, -1.02, .80, .51],
-  [-3.75, -2.02, .80, .55],
+const ZIGZAG = [                                       // where the hand turns, half the brush's width there, and seconds to get there
+  [.10, 1.90, .34, 0],
+  [-1.22, 1.24, .56, .36],
+  [1.30, .60, .70, .44],
+  [-2.60, -.24, .78, .54],
+  [3.20, -.98, .92, .62],
+  [-3.60, -1.86, .82, .64],
 ];
-const OPENING = ZIGZAG.reduce((sum, corner) => sum + corner[3], .55);      // seconds
+const LIFT = ZIGZAG.reduce((sum, corner) => sum + corner[3], 0), OPENING = LIFT + .90;      // seconds: the brush leaves, and the paint has dried
+const HAIRS = 72, BEATS = 420;                         // clumps of hair across the brush; moments along the way
 
-// The brush's path as a ribbon: where, how far along and across, which way, when, and how close to a turn.
-const zigzag = () => {
-  const STEPS = 48, SLANT = [.21, .98], points = [];
-  let start = 0, along = 0;
-  for (let leg = 1; leg < ZIGZAG.length; leg++) {
-    const [x0, y0, wide0] = ZIGZAG[leg - 1], [x1, y1, wide1, takes] = ZIGZAG[leg], last = leg === ZIGZAG.length - 1;
-    for (let i = leg > 1 ? 1 : 0; i <= STEPS; i++) {
-      const u = i / STEPS, slow = .5 - .5 * Math.cos(Math.PI * u);           // a hand slows down to turn, but not to land or to leave
-      const e = u + (slow - u) * .8 * (leg === 1 ? u : last ? 1 - u : 1), fall = u + (e - u) * .45;
-      const x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * fall + .014 * Math.abs(x1 - x0) * Math.sin(Math.PI * e);
-      const rim = Math.min(leg === 1 ? 9 : Math.abs(x - x0), last ? 9 : Math.abs(x - x1));
-      points.push({ x, y, wide: wide0 + (wide1 - wide0) * u, time: start + takes * u, rim });
+/* The brush is dragged, not slid. The hand moves the ferrule, and every clump of hair trails behind it on
+   its own length, so the hairs bend, lag and flip over one after another at each turn. Returns where the
+   tips have been: x, y, across, along, heading, when, how fast. */
+const hand = (t) => {
+  let leg = 1; while (leg < ZIGZAG.length - 1 && t > ZIGZAG[leg][3]) t -= ZIGZAG[leg++][3];
+  const [x0, y0, w0] = ZIGZAG[leg - 1], [x1, y1, w1, takes] = ZIGZAG[leg], u = Math.max(0, Math.min(1, t / takes)), swing = .5 - .5 * Math.cos(Math.PI * u);
+  const e = leg === ZIGZAG.length - 1 ? u * u * (1.7 - .7 * u) : swing;                      // slow into every turn, and off the paper at speed
+  return [x0 + (x1 - x0) * e, y0 + (y1 - y0) * (u * .72 + e * .28), w0 + (w1 - w0) * u, (x1 > x0 ? 1 : -1) * Math.sin(Math.PI * u)];
+};
+const drag = () => {
+  const smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  let seed = 41; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rough = Array.from({ length: HAIRS + 8 }, random), lengths = rough.slice(8).map((_, j) => .24 + .34 * [1, 3, 6, 9, 10, 9, 6, 3, 1].reduce((sum, k, i) => sum + k / 48 * rough[j + i], 0) + .035 * rough[j]);      // in locks, and ragged
+  const tips = [], out = new Float32Array((BEATS + 1) * HAIRS * 7);
+  for (let i = 0, o = 0; i <= BEATS; i++) {
+    const t = LIFT * i / BEATS, [x, y, wide, way] = hand(t), press = smooth(-.10, .16, t) * (1 - .45 * smooth(LIFT - .22, LIFT, t));
+    const tilt = 1.36 + .10 * way, ax = Math.cos(tilt), ay = Math.sin(tilt);
+    for (let j = 0; j < HAIRS; j++) {
+      const v = j / (HAIRS - 1) * 2 - 1, half = wide * (.55 + .45 * press), rx = x + ax * v * half, ry = y + ay * v * half;
+      const tip = tips[j] ??= { x: rx, y: ry, along: 0, dx: -1, dy: -.35, speed: 0 }, gx = rx - tip.x, gy = ry - tip.y, far = Math.hypot(gx, gy), pull = Math.max(0, far - lengths[j] * (.6 + .5 * wide));
+      if (pull > 1e-5) {
+        tip.x += gx / far * pull; tip.y += gy / far * pull; tip.along += pull;
+        tip.dx += (gx / far - tip.dx) * .5; tip.dy += (gy / far - tip.dy) * .5;
+      }
+      tip.speed += (pull / (LIFT / BEATS) - tip.speed) * .2;
+      let turn = Math.atan2(tip.dy, tip.dx); if (turn > 1.6) turn -= 2 * Math.PI;           // right is 0, left is -pi, and it always turns downwards
+      out.set([tip.x, tip.y, v, tip.along, turn, t, tip.speed], o); o += 7;
     }
-    start += takes;
   }
-  const out = [];
-  points.forEach((p, i) => {
-    const q = points[Math.max(0, i - 1)], r = points[Math.min(points.length - 1, i + 1)];
-    along += Math.hypot(p.x - q.x, p.y - q.y);
-    const way = Math.atan2(r.y - q.y, r.x - q.x), turn = way > 1.6 ? way - 2 * Math.PI : way;       // right is 0, left is -pi, and it always turns downwards
-    for (const v of [-1, 1]) out.push(p.x + v * p.wide * SLANT[0], p.y + v * p.wide * SLANT[1], along, v, turn, p.time, p.rim);
-  });
-  return { ribbon: new Float32Array(out), count: points.length * 2, along };
+  const mesh = new Uint16Array(BEATS * (HAIRS - 1) * 6);
+  for (let i = 0, o = 0; i < BEATS; i++) for (let j = 0; j < HAIRS - 1; j++) { const k = i * HAIRS + j; mesh.set([k, k + 1, k + HAIRS, k + HAIRS, k + 1, k + HAIRS + 1], o); o += 6; }
+  return { trail: out, mesh };
 };
 
 const NOISE = `
 float hash(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float noise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }`;
 
-// Where the brush has been. Red: how wet. Green: which way it went. Blue: the ridges. Alpha: paint or paper.
+// The paint. Red: how wet. Green: which way it was dragged. Blue: how thick. Alpha: paint or bare paper.
+// The second layer adds up how much of the picture has come through.
 const SWIPE_VS = `#version 300 es
 precision highp float;
-in vec4 place; in vec3 pace; uniform vec2 lens; out vec2 at; out vec3 how;
-void main(){ at = place.zw; how = pace; gl_Position = vec4(place.xy / 11. * lens, 0., 1.); }`;
+in vec4 place; in vec3 pace; uniform vec2 lens; out vec2 at, spot; out vec3 how;
+void main(){ at = place.zw; how = pace; spot = place.xy; gl_Position = vec4(place.xy / 11. * lens, 0., 1.); }`;
 const SWIPE_FS = `#version 300 es
 precision highp float;
-in vec2 at; in vec3 how; uniform float now, unit, along; out vec4 o;${NOISE}
+in vec2 at, spot; in vec3 how; uniform sampler2D picture; uniform float now, unit, lift; layout(location = 0) out vec4 o; layout(location = 1) out vec4 through;${NOISE}
 void main(){
-  float v = at.y, y = v * .6;
-  float hair = noise(vec2(y * 64. + 3., at.x * .55)), lock = noise(vec2(y * 13. + 3., at.x * .8)), tooth = noise(vec2(at.x * .35, y) * min(85., unit * .4));
-  float ends = .6 * noise(vec2(y * 13. + 9., at.x * .06)) + .4 * noise(vec2(y * 50. + 9., at.x * .06));
-  if (how.z < .46 * ends - .12) discard;                                            // no two bristles turn in the same place
-  if (at.x < .10 * v * v + .30 * lock + .12 * hair - .04) discard;                              // or land in it
-  float age = now - how.y - .014 * v * v - .018 * (1. - lock) - .030 * (1. - hair);              // seconds since the brush went by
-  if (age < 0.) discard;
-  float load = .55 * hair + .45 * lock + .22 * (tooth - .5), left = along - at.x;
-  float dry = -.14 + .34 * smoothstep(.72, 1., abs(v)) + .70 * smoothstep(1.9, 0., left) + .25 * smoothstep(.5, 0., at.x) - 1.1 * smoothstep(.35, 1.0, age) * (1. - smoothstep(.45, .85, abs(v)));
-  float a = smoothstep(dry - .07, dry + .07, load);
-  a *= smoothstep(1., .97, abs(v) + .13 * (1. - lock) + .05 * (1. - hair));
-  if (a < .01) discard;
-  float turned = smoothstep(.75, .1, how.z), sets = (.12 + .12 * hair + .30 * noise(vec2(y * 7. + 3., at.x * .8))) * (1. - .85 * turned), wet = 1. - smoothstep(sets, sets + .24 - .12 * turned, age);
-  float ridge = .62 * (noise(vec2(y * 64. + 3.55, at.x * .55)) - hair) + .45 * (noise(vec2(y * min(150., unit * .4) + 3., at.x * .9)) - .5) + .40 * (noise(vec2(y * 27. + 3., at.x * .4)) - .5);
-  o = vec4(wet, how.x * .2 + .8, clamp(ridge * 1.1 + .5, 0., 1.), 1.) * a;
+  float v = at.x, s = at.y, y = v * .6 + 3., speed = how.z;
+  float hair = noise(vec2(y * 70., s * .35)), lock = noise(vec2(y * 15., s * .5)), clot = noise(vec2(y * 26., s * 1.7));
+  float age = now - how.y - .020 * (1. - hair) - .016 * (1. - lock);                 // seconds since this hair went by
+  if (age < 0. || s < .10 * lock + .05 * hair) discard;
+  vec2 way = vec2(cos(how.x), sin(how.x)), size = vec2(textureSize(picture, 0)); float early = (lock - .5) * .46 + (hair - .5) * .24, under = 0.;
+  for (int i = 0; i < 5; i++) under += textureLod(picture, (gl_FragCoord.xy + way * unit * (early + .07 * float(i - 2))) / size, log2(unit * .12)).a * .2;
+  under = smoothstep(.05, .45, under);                                               // each hair feels for the picture, some a little early, some late, and lifts where there is none
+  if (under <= 0.) discard;
+  float rim = abs(v) + .10 * (1. - lock) + .05 * (1. - hair);
+  if (rim > 1.02) discard;
+  float tooth = .55 * noise(vec2(y * 92., s * 9.)) + .45 * noise(spot * min(120., unit * .42));        // the paper is not flat, and the hairs jump over it
+  float left = 1. - how.y / lift, load = .50 * hair + .50 * lock + .20 - .016 * speed + .26 * smoothstep(3., .5, speed) + .12 * left;
+  float thirst = .10 + .44 * smoothstep(.74, 1., rim) + .44 * smoothstep(.13, .0, left) + .52 * (tooth - .5) + 1.1 * (1. - under);
+  float a = smoothstep(thirst - .06, thirst + .10, load) * smoothstep(1.02, .97, rim);
+  float dries = .46 + .20 * lock + .16 * hair + .10 * clot, wet = 1. - smoothstep(dries, dries + .20, age);
+  float bead = smoothstep(.80, .95, rim) * (.4 + .6 * clot), pool = smoothstep(2.6, .4, speed);
+  float thick = .24 + .34 * hair + .20 * lock + .12 * clot + .16 * bead + .10 * pool + .30 * smoothstep(.055, .0, age) - .10 * (tooth - .5);      // some is pushed to the sides, and some ahead
+  o = vec4(wet, how.x * .2 + .8, clamp(thick, 0., 1.), 1.) * a;
+  through = vec4(smoothstep(.30, .75, age + .2 * (hair - .5)) * (1. - smoothstep(.52, .86, rim + .20 * (hair - .5))), 0., 0., 0.);
 }`;
 const WIPE_VS = `#version 300 es
 void main(){ gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }`;
 const WIPE_FS = `#version 300 es
 precision highp float;
-uniform sampler2D picture, swiped; uniform float unit, settled; out vec4 o;${NOISE}
+uniform sampler2D picture, swiped, through; uniform float unit, settled, night, front, tall; out vec4 o;${NOISE}
+float thick(ivec2 p){ vec4 f = texelFetch(swiped, p, 0); return f.a < .02 ? .26 : mix(.26, f.b / f.a, f.a) * f.r / f.a; }
 void main(){
-  vec2 size = vec2(textureSize(picture, 0));
-  vec4 f = texelFetch(swiped, ivec2(gl_FragCoord.xy), 0);
-  float there = mix(f.a, 1., settled);
-  if (there < .004) discard;
-  vec3 k = f.a > 0. ? f.rgb / f.a : vec3(0., .8, .5);
-  float wet = k.r * (1. - settled), angle = (k.g - .8) * 5., reach = wet * wet * unit * (.95 + 1.1 * (k.b - .5));
-  vec2 way = vec2(cos(angle), sin(angle)), at = gl_FragCoord.xy + vec2(-way.y, way.x) * (k.b - .5) * reach * .36;   // each bristle has a colour of its own
-  vec4 c = vec4(0.); float all = 0.; int n = reach > .5 ? 24 : 1;
-  float lod = log2(max(1., reach / 60.)), stray = hash(gl_FragCoord.xy);
-  for (int i = 0; i < n; i++) { float x = (float(i) + (n > 1 ? stray : 0.)) / 24., w = 1. - .75 * x; c += w * textureLod(picture, (at - way * reach * (n > 1 ? x - .2 + (k.b - .5) * 1.5 : 0.)) / size, lod); all += w; }
-  c /= all;
-  float a = mix(c.a, smoothstep(.15, .55, c.a + (k.b - .5) * .5) * smoothstep(.06, .24, c.a), min(1., wet * 2.));             // past the edge of things the bristles run dry
-  a = mix(min(a, texelFetch(picture, ivec2(gl_FragCoord.xy), 0).a), a, smoothstep(.12, .6, wet));                            // and what they left there is the first to go
-  c *= a / max(c.a, .001);
-  c.rgb *= 1. + (k.b - .5) * (k.b > .5 ? .30 : .52) * min(1., wet * 1.6);
-  o = vec4(min(c.rgb, c.a), c.a) * there;
+  ivec2 here = ivec2(gl_FragCoord.xy); vec2 size = vec2(textureSize(picture, 0));
+  vec4 f = texelFetch(swiped, here, 0), own = texelFetch(picture, here, 0);
+  float up = (gl_FragCoord.y - tall * .5) / unit, seen = max(texelFetch(through, here, 0).r, max(settled, smoothstep(front, front + .7, up)));      // what the brush missed comes through behind it
+  o = own * seen;
+  float wet = f.a > 0. ? f.r / f.a * (1. - settled) : 0.;
+  if (wet > .004) {
+    vec3 k = f.rgb / f.a; float angle = (k.g - .8) * 5., own_ = k.b - .5;
+    vec2 way = vec2(cos(angle), sin(angle)), at = gl_FragCoord.xy + vec2(-way.y, way.x) * own_ * unit * .42;      // each hair carries a colour of its own
+    float reach = unit * (.30 + .62 * k.b), stray = hash(gl_FragCoord.xy), lod = log2(max(1., reach / 34.)), far = log2(unit * .42);
+    vec4 c = vec4(0.), carried = vec4(0.);
+    for (int i = 0; i < 20; i++) { float x = (float(i) + stray) / 20.; c += (1. - .7 * x) * textureLod(picture, (at - way * reach * (x - .12)) / size, lod); }
+    for (int i = 0; i < 12; i++) { float x = (float(i) + stray) / 12.; carried += (1. - .6 * x) * textureLod(picture, (at - way * unit * 2.4 * (x - .15)) / size, far); }
+    carried += textureLod(picture, at / size, 20.) * .16;                                                          // far from everything, a little of it all
+    vec3 paint = mix(carried.rgb / max(carried.a, 1e-4), c.rgb / max(c.a, 1e-4), smoothstep(.0, 4., c.a));          // past the edge of things it goes on with what it had
+    int e = max(1, int(unit * .007 + .5));
+    vec2 slope = vec2(thick(here + ivec2(e, 0)) - thick(here - ivec2(e, 0)), thick(here + ivec2(0, e)) - thick(here - ivec2(0, e)));
+    float lit = dot(slope, normalize(vec2(.62, -.78)));                                                             // thick paint catches the light
+    paint *= 1. + clamp(lit * .85, -.34, .30) + .10 * own_;
+    paint += pow(clamp(lit * 1.5, 0., 1.), 2.) * mix(.34, .16, night);
+    float cover = f.a * wet;
+    o = mix(o, vec4(clamp(paint, 0., 1.), 1.), cover);
+  }
 }`;
 
 const makeProgram = (gl, vertex = VS, fragment = FS) => {
@@ -272,49 +282,55 @@ const makeProgram = (gl, vertex = VS, fragment = FS) => {
   return { program, at };
 };
 
-// Draws a picture as it is being wiped on. Holds two canvas-sized textures until it is thrown away.
+// Draws a picture as it is being painted on. Holds three canvas-sized textures until it is thrown away.
 const wiper = (gl) => {
-  const swipe = makeProgram(gl, SWIPE_VS, SWIPE_FS), wipe = makeProgram(gl, WIPE_VS, WIPE_FS), path = gl.createVertexArray(), strip = gl.createBuffer(), { ribbon, count, along } = zigzag(), sorted = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
-  gl.bindVertexArray(path); gl.bindBuffer(gl.ARRAY_BUFFER, strip); gl.bufferData(gl.ARRAY_BUFFER, ribbon, gl.STATIC_DRAW);
+  const swipe = makeProgram(gl, SWIPE_VS, SWIPE_FS), wipe = makeProgram(gl, WIPE_VS, WIPE_FS), path = gl.createVertexArray(), { trail, mesh } = drag(), sorted = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+  const buffers = [[gl.ARRAY_BUFFER, trail], [gl.ELEMENT_ARRAY_BUFFER, mesh]];
+  gl.bindVertexArray(path);
+  for (const pair of buffers) { const [kind, data] = pair; pair.push(gl.createBuffer()); gl.bindBuffer(kind, pair[2]); gl.bufferData(kind, data, gl.STATIC_DRAW); }
   for (const [name, size, from] of [['place', 4, 0], ['pace', 3, 16]]) { const k = gl.getAttribLocation(swipe.program, name); gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, size, gl.FLOAT, false, 28, from); }
   gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, sorted);                     // the strokes are sorted into whatever is bound
-  const layers = [2, 3].map((unit) => ({ unit, texture: gl.createTexture(), frame: gl.createFramebuffer() }));
+  const [picture, paint, through] = [2, 3, 4].map((unit) => ({ unit, texture: gl.createTexture() })), frames = [gl.createFramebuffer(), gl.createFramebuffer()];
   let w = 0, h = 0;
-  gl.useProgram(swipe.program);
-  gl.uniform1f(swipe.at.along, along);
+  gl.useProgram(swipe.program); gl.uniform1f(swipe.at.lift, LIFT); gl.uniform1i(swipe.at.picture, 2);
   gl.useProgram(wipe.program);
-  gl.uniform1i(wipe.at.picture, 2); gl.uniform1i(wipe.at.swiped, 3);
+  gl.uniform1i(wipe.at.picture, 2); gl.uniform1i(wipe.at.swiped, 3); gl.uniform1i(wipe.at.through, 4);
   return {
     // The picture is drawn again only when asked: the brush moves faster than the wind.
-    draw(width, height, fit, seconds, picture) {
+    draw(width, height, fit, seconds, night, scene) {
       const fresh = w !== width || h !== height;
       if (fresh) {
         w = width; h = height;
-        for (const { unit, texture, frame } of layers) {
+        for (const { unit, texture } of [picture, paint, through]) {
           gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, unit === 2 ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST);
           for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-          gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
         }
+        [[picture], [paint, through]].forEach((layers, f) => {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, frames[f]);
+          layers.forEach(({ texture }, k) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + k, gl.TEXTURE_2D, texture, 0));
+          gl.drawBuffers(layers.map((_, k) => gl.COLOR_ATTACHMENT0 + k));
+        });
       }
-      if (fresh || picture.due) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, layers[0].frame); picture.paint();
+      if (fresh || scene.due) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, frames[0]); scene.paint();
         gl.activeTexture(gl.TEXTURE2); gl.generateMipmap(gl.TEXTURE_2D);
       }
       gl.bindVertexArray(path); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, layers[1].frame); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frames[1]); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(swipe.program); gl.uniform2f(swipe.at.lens, fit / w, fit / h); gl.uniform1f(swipe.at.now, seconds); gl.uniform1f(swipe.at.unit, fit / 22);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, count);
+      gl.drawElements(gl.TRIANGLES, Math.min(BEATS, Math.ceil(seconds / LIFT * BEATS)) * (HAIRS - 1) * 6, gl.UNSIGNED_SHORT, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(wipe.program); gl.uniform1f(wipe.at.unit, fit / 22); gl.uniform1f(wipe.at.settled, Math.max(0, Math.min(1, (seconds - OPENING + .4) / .4)));
+      gl.useProgram(wipe.program); gl.uniform1f(wipe.at.unit, fit / 22); gl.uniform1f(wipe.at.night, night); gl.uniform1f(wipe.at.tall, h); gl.uniform1f(wipe.at.front, hand(seconds - .50)[1] + .80); gl.uniform1f(wipe.at.settled, Math.max(0, Math.min(1, (seconds - OPENING + .45) / .45)));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null);
     },
     dispose() {
-      for (const { texture, frame } of layers) { gl.deleteTexture(texture); gl.deleteFramebuffer(frame); }
-      gl.deleteProgram(swipe.program); gl.deleteProgram(wipe.program); gl.deleteVertexArray(path); gl.deleteBuffer(strip);
+      for (const { texture } of [picture, paint, through]) gl.deleteTexture(texture);
+      for (const frame of frames) gl.deleteFramebuffer(frame);
+      for (const [, , buffer] of buffers) gl.deleteBuffer(buffer);
+      gl.deleteProgram(swipe.program); gl.deleteProgram(wipe.program); gl.deleteVertexArray(path);
     },
   };
 };
@@ -357,12 +373,12 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 
 // Fir sprays, grass tufts and leaf clusters are stored once and grown here.
 const kidsOf = (kind, layer) => kind === FIR ? [0, 0, 3, 2][layer] : kind === GRASS ? 9 : kind === LEAF ? [0, 0, 3, 4][layer] : 0;
-const WILD = { [ROCK]: [.055, .02], [FIR]: [.11, .05], [GRASS]: [.12, .05], [LEAF]: [.10, .05], [WOOD]: [.12, .04], [WATER]: [.06, .035], [GLINT]: [0, 0], [BOAT]: [.05, .02], [FISH]: [.04, .02] };
+const WILD = { [ROCK]: [.036, .012], [FIR]: [.11, .05], [GRASS]: [.12, .05], [LEAF]: [.10, .05], [WOOD]: [.12, .04], [WATER]: [.06, .035], [GLINT]: [0, 0], [FISH]: [.04, .02] };
 
 const unpack = (buffer) => {
-  const head = new DataView(buffer), groups = [], records = head.getUint32(4, true), lamp = [8, 12, 16].map((k) => head.getFloat32(k, true));
-  const shore = Float32Array.from({ length: 64 }, (_, k) => head.getFloat32(20 + k * 4, true));
-  let at = 276;
+  const head = new DataView(buffer), groups = [], records = head.getUint32(4, true);
+  const shore = Float32Array.from({ length: 64 }, (_, k) => head.getFloat32(8 + k * 4, true));
+  let at = 264;
   for (let g = head.getUint32(0, true); g--; at += 20) groups.push([0, 4, 8, 12, 16].map((k) => head.getUint32(at + k, true)));
   const stream = () => new Uint8Array(buffer, (at += records) - records, records);
   const place = [0, 1, 2].map(() => [stream(), stream()]), [n0, n1, t0, t1, r, g, b, long, wide, ao, s0, s1, s2, rank] = Array.from({ length: 14 }, stream);
@@ -372,8 +388,8 @@ const unpack = (buffer) => {
   for (const [world, , kind, layer, size] of groups) { const n = size * (1 + kidsOf(kind, layer)); count += n; if (!world) N += n; }
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647, spread = (k) => (random() * 2 - 1) * k;
   const rows = Math.ceil(count / ROW), data = new Uint32Array(rows * ROW * TEXELS * 4);
-  const pos = new Float32Array(count * 3), form = new Uint8Array(count), only = new Uint8Array(count), ranks = new Float32Array(count);
-  let i = 0, o = 0, filling = 0;
+  const pos = new Float32Array(count * 3), form = new Uint8Array(count), ranks = new Float32Array(count);
+  let i = 0, o = 0, member = 0;
   const lay = (kind, layer, p, n, t, len, wid, light = 1, own = 1) => {
     const [v, h] = WILD[kind], bright = 1 + spread(v * (layer ? 1 : .55)), shade = (c, k) => Math.max(0, Math.min(255, Math.round(c / 63 * 255 * bright * own * (1 + spread(k)))));
     const sunlit = (x) => Math.min(31, Math.round(x * light)), where = p.map((x) => Math.max(0, Math.min(65535, Math.round((x + 4) * 8192)))), k = o * TEXELS * 4;
@@ -382,11 +398,11 @@ const unpack = (buffer) => {
     ranks[o] = share(rank[i]);
     data[k + 4] = (Math.round(ranks[o] * 65535) | Math.round(len * 32768) << 16) >>> 0;
     data[k + 5] = (Math.round(wid * 65535) | sunlit(s0[i]) << 16 | sunlit(s1[i]) << 21 | sunlit(s2[i]) << 26) >>> 0;
-    data[k + 6] = kind | (filling >> 4) << 4 | (filling & 15) << 6;
-    pos.set(p, o * 3); only[o] = filling >> 4; form[o++] = kind | layer << 4;
+    data[k + 6] = kind | member << 4;
+    pos.set(p, o * 3); form[o++] = kind | layer << 4;
   };
-  for (const [, tag, kind, layer, size] of groups) {
-    filling = tag;
+  for (const [, which, kind, layer, size] of groups) {
+    member = which;
     const last = [2048, 2048, 2048], kids = kidsOf(kind, layer);
     for (let j = 0; j < size; j++, i++) {
       const p = last.map((x, k) => { const z = place[k][0][i] | place[k][1][i] << 8; return (last[k] = x + (z & 1 ? -(z + 1) / 2 : z / 2)) / 4095 * 8 - 4; });
@@ -406,7 +422,7 @@ const unpack = (buffer) => {
       }
     }
   }
-  return { data, rows, count, N, pos, form, only, ranks, lamp, shore };
+  return { data, rows, count, N, pos, form, ranks, shore };
 };
 
 export async function islet(canvas, { src, recall = .512, night = false, still = false, yaw = 0, onlost } = {}) {
@@ -415,7 +431,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
   const response = await fetch(src);
   if (!response.ok) throw new Error(`Could not load the strokes: ${response.status}`);
   const buffer = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const { data, rows, count, N, pos, form, only, ranks, lamp, shore } = unpack(buffer);
+  const { data, rows, count, N, pos, form, ranks, shore } = unpack(buffer);
 
   const { program, at } = makeProgram(gl);
   gl.useProgram(program);
@@ -429,7 +445,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
   texture(0, gl.RGBA32UI, ROW * TEXELS, rows, gl.RGBA_INTEGER, gl.UNSIGNED_INT, data, gl.NEAREST, gl.CLAMP_TO_EDGE);
   const b = bristles();
   texture(1, gl.RG8, b.w, b.h, gl.RG, gl.UNSIGNED_BYTE, b.out, gl.LINEAR, gl.REPEAT);
-  gl.uniform1i(at.strokes, 0); gl.uniform1i(at.bristle, 1); gl.uniform3fv(at.lamp, lamp); gl.uniform1fv(at.shore, shore); gl.uniform1f(at.total, N);
+  gl.uniform1i(at.strokes, 0); gl.uniform1i(at.bristle, 1); gl.uniform1fv(at.shore, shore); gl.uniform1f(at.total, N);
 
   const cornerAt = gl.getAttribLocation(program, 'corner'), idAt = gl.getAttribLocation(program, 'aId');
   const strip = []; for (let i = 0; i <= 4; i++) strip.push(i / 2 - 1, -1, i / 2 - 1, 1);
@@ -449,8 +465,8 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     else if (kind === FISH) fish.push([i, 4 - layer]);
     else if (kind === GLINT) glints.push([i, 0]);
     else {
-      solid.push([i, kind === BOAT ? -layer * .012 : -layer * .055]);
-      if (layer < 3 || kind === BOAT || i % 3 === 0) mirrored.push([i, -layer * .05]);
+      solid.push([i, -layer * .055]);
+      if (layer < 3 || i % 3 === 0) mirrored.push([i, -layer * .05]);
     }
   }
   const passes = [[lake, 1, 4.2, 33.6, 0], [fish, 0, 0, 5, 0], [mirrored, -1, 3.5, 7, 1000000], [glints, 1, 4.2, 8.4, 0], [solid, 1, 3.5, 7, 0]]
@@ -473,7 +489,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
       tally.fill(0);
       for (let j = 0; j < ids.length; j++) {
         const i = ids[j];
-        if (i < N ? ranks[i] > hi : ranks[i] < lo || !(state.wanted >> only[i] & 1)) { keys[j] = BUCKETS; continue; }
+        if (i < N ? ranks[i] > hi : ranks[i] < lo) { keys[j] = BUCKETS; continue; }
         const k = BUCKETS + pos[i * 3] * x + pos[i * 3 + 1] * y + pos[i * 3 + 2] * z + pull[j] * w | 0;
         tally[(keys[j] = k < 0 ? 0 : k >= BUCKETS ? BUCKETS - 1 : k) + 1]++;
       }
@@ -485,7 +501,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     gl.bufferData(gl.ARRAY_BUFFER, order.subarray(0, drawn), gl.DYNAMIC_DRAW);
   };
 
-  const state = { filled: [1, 1, 0], filling: 'fish', wanted: 7, yaw, turn: yaw, el: .235, laid: recall, opening: null, show: 0, showTo: 0, recall, night: night ? 1 : 0, nightTo: night ? 1 : 0, sun: 1.2, sunTo: 1.2 };
+  const state = { yaw, turn: yaw, el: .235, laid: recall, opening: null, show: 0, showTo: 0, recall, night: night ? 1 : 0, nightTo: night ? 1 : 0, sun: 1.2, sunTo: 1.2 };
   let quality = 1, pace = .033, wipes = null;
   let sortedYaw = NaN, sortedEl = NaN;
   const resize = () => {
@@ -497,26 +513,22 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     const [w, h] = resize();
     if (!w || !h) return;
     aim(state.yaw, state.el);
-    const wanted = state.wanted;
-    state.wanted = state.filled.reduce((bits, there, k) => bits | (there > 0) << k, 0);
-    if (Math.abs(state.yaw - sortedYaw) > .012 || Math.abs(state.el - sortedEl) > .012 || !drawn || state.laid !== state.recall || state.stale || wanted !== state.wanted) { sort(); sortedYaw = state.yaw; sortedEl = state.el; state.stale = state.laid !== state.recall; }
+    if (Math.abs(state.yaw - sortedYaw) > .012 || Math.abs(state.el - sortedEl) > .012 || !drawn || state.laid !== state.recall || state.stale) { sort(); sortedYaw = state.yaw; sortedEl = state.el; state.stale = state.laid !== state.recall; }
     const halfW = (canvas.clientWidth < 760 ? 3.4 : 3.95) / DISTANCE, halfH = 2.22 / DISTANCE, fit = Math.min(w / halfW, h / halfH);
     const picture = { due, paint: () => paint(time, w, h, fit) };
-    if (state.opening === null) { wipes?.dispose(); wipes = null; picture.paint(); } else (wipes ??= wiper(gl)).draw(w, h, fit, state.opening, picture);
+    if (state.opening === null) { wipes?.dispose(); wipes = null; picture.paint(); } else (wipes ??= wiper(gl)).draw(w, h, fit, state.opening, state.night, picture);
   };
   const paint = (time, w, h, fit) => {
     gl.useProgram(program);
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform3fv(at.eye, eye); gl.uniform3fv(at.right, right); gl.uniform3fv(at.up, up); gl.uniform3fv(at.fwd, fwd);
     gl.uniform2f(at.lens, fit / w, fit / h); gl.uniform2f(at.shift, 0, 0);
-    gl.uniform1f(at.laid, state.laid); gl.uniform3fv(at.filled, state.filled); gl.uniform1f(at.lantern, Math.min(...[0, 2].map((k) => state.filled[k]), 1 - Math.max(0, Math.min(1, (state.laid - .55) / .1)))); gl.uniform1f(at.show, state.show); gl.uniform1f(at.soft, Math.max(1, Math.min(420, Math.abs(state.recall - state.laid) * N)));   // at rest, every stroke is finished
+    gl.uniform1f(at.laid, state.laid); gl.uniform1f(at.show, state.show); gl.uniform1f(at.soft, Math.max(1, Math.min(420, Math.abs(state.recall - state.laid) * N)));   // at rest, every stroke is finished
     gl.uniform1f(at.time, time); gl.uniform1f(at.sun, state.sun); gl.uniform1f(at.night, state.night);
     gl.uniform1f(at.live, still ? 0 : 1); gl.uniform1f(at.el, state.el);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, strip.length / 2, drawn);
   };
 
-  const goal = () => [state.filling !== 'nothing', state.filling === 'fish', state.filling === 'boat'].map(Number);
-  const settle = (k) => goal().forEach((to, i) => { const at = state.filled[i] + (to - state.filled[i]) * k; state.filled[i] = Math.abs(to - at) < .004 ? to : at; });
   let frame = 0, last = 0, visible = true, spin = 0, clock = 0, painted = 0, dead = false;
   const tick = (now) => {
     frame = 0;
@@ -529,7 +541,6 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     if (state.opening !== null) { state.opening += Math.min(dt, .034); if (state.opening >= OPENING) state.opening = null; }   // a slow start skips nothing
     state.laid += (state.recall - state.laid) * (1 - Math.exp(-dt * 2.4));
     if (Math.abs(state.recall - state.laid) < .0008) state.laid = state.recall;
-    settle(1 - Math.exp(-dt * 3));
     state.show += (state.showTo - state.show) * (1 - Math.exp(-dt * 4));
     state.turn += spin * dt; spin *= Math.exp(-dt * 3.2);
     state.yaw = state.turn + .09 * Math.sin(clock * .11);
@@ -541,7 +552,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     frame = requestAnimationFrame(tick);
   };
   const wake = () => { if (!frame && !still) frame = requestAnimationFrame(tick); };
-  const now = () => { settle(1); state.laid = state.recall; state.opening = null; state.show = state.showTo; state.night = state.nightTo; state.sun = state.sunTo; state.yaw = state.turn; state.stale = true; draw(0); };
+  const now = () => { state.laid = state.recall; state.opening = null; state.show = state.showTo; state.night = state.nightTo; state.sun = state.sunTo; state.yaw = state.turn; state.stale = true; draw(0); };
 
   canvas.addEventListener('webglcontextlost', () => { dead = true; onlost?.(new Error('The graphics context was lost')); });
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); }).observe(canvas);
@@ -558,7 +569,6 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
       wake();
     },
     night(on) { state.nightTo = on ? 1 : 0; if (still) now(); else wake(); },
-    fill(what) { if (!FILLINGS.includes(what)) throw new Error(`Unknown filling: ${what}`); state.filling = what; if (still) now(); else wake(); },
     reveal(on) { state.showTo = on ? 1 : 0; if (still) now(); else wake(); },
     light(x) { state.sunTo = 1.2 + (x - .5) * 1.6; if (!still) wake(); },
     turn(dx) { state.turn -= dx * 4; spin = spin * .6 - dx * 4 * 9; if (still) now(); else wake(); },

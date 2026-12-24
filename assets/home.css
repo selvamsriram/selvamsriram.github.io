@@ -33,13 +33,6 @@
 .recall .links { margin-top: 6px; font-size: 15px; }
 .recall button { padding: 0; border: 0; background: none; color: var(--heading); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--underline); text-underline-offset: .25em; cursor: pointer; transition: text-decoration-color .2s ease; }
 .recall button:hover { text-decoration-color: var(--maple); }
-.fill { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 6px; color: var(--ink-soft); }
-.fill[hidden] { display: none; }
-.fill label { position: relative; cursor: pointer; transition: color .2s ease; }
-.fill label:hover, .fill label:has(:checked) { color: var(--heading); }
-.fill label:has(:checked) { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--maple); text-underline-offset: .25em; }
-.fill label:has(:focus-visible) { outline: 2px solid var(--maple); outline-offset: 4px; border-radius: 2px; }
-.fill label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .recall strong { color: var(--maple); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---- everything after it ---- */
@@ -112,7 +105,7 @@ details li::marker { color: var(--ink-soft); }
   .hero h1 { font-size: 25px; }
   .recall { max-width: 380px; }
   .recall figcaption p:first-child { min-height: 4.5em; }
-  .recall button, .recall .links a, .fill > * { padding: 8px 0; }
+  .recall button, .recall .links a { padding: 8px 0; }
   .band { padding-top: 88px; }
   .band h2 { margin-bottom: 8px; }
   .entry { grid-template-columns: minmax(0, 1fr); padding: 26px 0; }

@@ -1,5 +1,5 @@
 /* Wires the painting to the chart beneath it. */
-import { islet } from './islet.js?v=1f495453';
+import { islet } from './islet.js?v=55beeb08';
 
 const plate = document.querySelector('[data-islet]');
 const canvas = plate.querySelector('canvas');
@@ -16,32 +16,25 @@ const STEPS = [
   { share: .512, value: '51.2%', times: 'Seen 25 times', text: said('25 repeats') },
   { share: 1, value: '', times: 'The original', text: 'This is the original.' },
 ];
-const ORIGINAL = 'A painting of a small rocky islet with firs and an orange maple, standing in a still lake.';
-// What goes where the original is missing.
-const FILLINGS = {
-  fish: { rest: 'The rest is made up.', never: 'There were never any fish.', back: 'Bring back the fish', label: canvas.getAttribute('aria-label') },
-  boat: { rest: 'The rest is made up.', never: 'There was never a boat.', back: 'Bring back the boat', label: 'A painting of a small rocky islet with firs, and a boat with red sails beside it on the lake. Part of it, the boat included, is made up.' },
-  nothing: { rest: 'The rest is left blank.', never: '', label: 'A painting of a small rocky islet with firs, standing in a lake. Part of it is missing, and left as bare paper.' },
-};
+const ORIGINAL = 'A painting of a small rocky islet with firs and an orange maple, standing in a still lake.', RECALLED = canvas.getAttribute('aria-label');
 const caption = panel.querySelector('[data-recall-text]');
 const reveal = panel.querySelector('[data-reveal]');
-const fill = panel.querySelector('[data-fill]');
 const stops = Array.from(panel.querySelectorAll('.recall-stops circle'));
 const ticks = Array.from(panel.querySelectorAll('.recall-ticks text'));
 const marker = panel.querySelector('.recall-now');
 const LAST = STEPS.length - 1;
-let shown = -1, filling = 'fish';
+let shown = -1;
 
 const show = (step) => {
   shown = step;
-  const { value, times, text } = STEPS[step], { rest, never, label } = FILLINGS[filling], original = step === LAST;
+  const { value, times, text } = STEPS[step], original = step === LAST;
   marker.style.cx = `${stops[step].getAttribute('cx')}px`;
   marker.style.cy = `${stops[step].getAttribute('cy')}px`;
   ticks.forEach((tick, index) => tick.classList.toggle('is-on', index === step));
   const share = document.createElement('strong');
   share.textContent = value;
-  caption.replaceChildren(...(value ? [share, ' '] : []), `${text} ${original ? never : rest}`.trim());
-  canvas.setAttribute('aria-label', original ? ORIGINAL : label);
+  caption.replaceChildren(...(value ? [share, ' '] : []), `${text} ${original ? 'There were never any fish.' : 'The rest is made up.'}`);
+  canvas.setAttribute('aria-label', original ? ORIGINAL : RECALLED);
   input.value = step;
   input.setAttribute('aria-valuetext', value ? `${times}, ${value} recalled` : times);
 };
@@ -51,7 +44,7 @@ const fallback = (error) => {
   if (plate.classList.contains('is-still')) return;
   console.warn('The painting is showing as a still image.', error);
   plate.classList.add('is-still');
-  for (const [time, src] of [['day', 'assets/islet-day.webp?v=f0f0a864'], ['night', 'assets/islet-night.webp?v=079b9f9c']]) {
+  for (const [time, src] of [['day', 'assets/islet-day.webp?v=3b3cdf13'], ['night', 'assets/islet-night.webp?v=a594cab2']]) {
     const image = new Image(1800, 960);
     image.className = `on-${time}`;
     image.src = src;
@@ -59,32 +52,26 @@ const fallback = (error) => {
     plate.append(image);
   }
   panel.querySelector('.recall-chart').inert = true;
-  reveal.hidden = fill.hidden = true;
+  reveal.hidden = true;
 };
 
 try {
-  const painting = await islet(canvas, { src: 'assets/islet.bin?v=00dd3679', still, night: window.siteTheme() === 'dark', onlost: fallback });
+  const painting = await islet(canvas, { src: 'assets/islet.bin?v=25b95465', still, night: window.siteTheme() === 'dark', onlost: fallback });
   painting.recall(STEPS[3].share, { opening: true });
   let lifted = false;
   const paint = (step) => {
     const original = step === LAST;
-    lifted &&= !original && filling !== 'nothing';       // nothing there is made up
+    lifted &&= !original;
     show(step);
-    reveal.hidden = filling === 'nothing';
-    reveal.textContent = original ? FILLINGS[filling].back : lifted ? 'Show it finished' : 'Show what it made up';
+    reveal.textContent = original ? 'Bring back the fish' : lifted ? 'Show it finished' : 'Show what it made up';
     painting.reveal(lifted);
     painting.recall(STEPS[step].share);
   };
-  reveal.hidden = fill.hidden = false;
+  reveal.hidden = false;
   reveal.addEventListener('click', () => {
     if (shown === LAST) return paint(3);
     lifted = !lifted;
     paint(shown);
-  });
-  fill.addEventListener('change', (event) => {
-    filling = event.target.value;
-    painting.fill(filling);
-    paint(shown === LAST ? 3 : shown);                   // the original has no gaps to fill
   });
   input.addEventListener('input', () => paint(Number(input.value)));
   window.addEventListener('themechange', () => painting.night(window.siteTheme() === 'dark'));
