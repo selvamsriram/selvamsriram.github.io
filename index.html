@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sriram Selvam</title>
-  <meta name="description" content="Sriram Selvam works on what language models look up, what they remember and what they cite, and leads engineering for Bing AI Overviews at Microsoft AI.">
+  <meta name="description" content="Sriram Selvam works on what language models look up, what they remember and what they cite, and leads engineering for the infrastructure powering Bing AI Overviews at Microsoft AI.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1214" media="(prefers-color-scheme: dark)">
@@ -19,9 +19,9 @@
   <script>try { const theme = localStorage.getItem('theme'); if (theme) document.documentElement.dataset.theme = theme; } catch {}</script>
   <link rel="preload" href="blog/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/islet.bin?v=25b95465" as="fetch" crossorigin>
-  <link rel="modulepreload" href="assets/islet.js?v=55beeb08">
+  <link rel="modulepreload" href="assets/islet.js?v=19e5111e">
   <link rel="stylesheet" href="assets/site.css?v=555e7c97">
-  <link rel="stylesheet" href="assets/home.css?v=230b3df4">
+  <link rel="stylesheet" href="assets/home.css?v=5a50bcdd">
   <noscript><style>.plate canvas { display: none; }</style></noscript>
 </head>
 <body>
@@ -47,7 +47,7 @@
       <div class="hero-foot">
         <div class="hero-text">
           <h1>I’m Sriram Selvam. I work on what language models look up, what they remember and what they cite.</h1>
-          <p>At Microsoft AI, I lead engineering for Bing AI Overviews, and was a founding engineer on Bing’s generative search. Outside of work, I publish research on retrieval, evaluation, memorization and privacy with Anneswa Ghosh.</p>
+          <p>At Microsoft AI, I lead engineering for the infrastructure powering Bing AI Overviews, and I’m a founding engineer on Bing’s generative search platform. Outside of work, I publish research on retrieval, evaluation, memorization and privacy.</p>
         </div>
         <figure class="recall" data-recall>
           <div class="recall-chart">
@@ -86,7 +86,7 @@
         <div class="when">Jul 2026<span>GroundLM Workshop, EMNLP</span></div>
         <div class="what">
           <h3><a href="https://arxiv.org/abs/2607.10198" target="_blank" rel="noopener">Similar Accuracy, Unequal Evidence: Search APIs as Decision Surfaces for Tool-Using Agents</a></h3>
-          <p>With Brave, Tavily or Firecrawl behind it, the same agent gets 25, 25 and 26 of 100 hard questions right. They look interchangeable and aren’t: between them they cover 44, and 22 of those were answered with only one of the three.</p>
+          <p>With Brave, Tavily or Firecrawl behind it, the same agent gets 25, 25 and 26 of 100 hard questions right. The totals look alike, but the questions don’t: 22 were answered with only one of the three. Picking the best one each time, in hindsight, would get 44.</p>
           <p class="links"><a href="https://arxiv.org/abs/2607.10198" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2607.10198" target="_blank" rel="noopener">PDF</a></p>
           <details><summary>How we tested it</summary><p>Search APIs shape the evidence an agent sees before it decides to answer, search again or fetch a page. We held one agent fixed on 100 SealQA-Hard questions and changed only the provider. Each exposes different supporting evidence and is associated with different retrieval paths, which argues for evaluating search APIs together with agent policy and retrieval budget.</p></details>
         </div>
@@ -110,7 +110,7 @@
           <h3><a href="https://arxiv.org/abs/2606.26403" target="_blank" rel="noopener">ProfileFoundry: A Synthetic Person-Object Substrate for Privacy, Memory and Tool-Use Evaluation in LLM Agents</a></h3>
           <p>100,000 adults who don’t exist but whose lives add up, with households, employers, addresses and histories that agree with each other. Use them to test what an agent leaks, what it retains and which tools it uses.</p>
           <p class="links"><a href="https://arxiv.org/abs/2606.26403" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2606.26403" target="_blank" rel="noopener">PDF</a><a href="https://profilefoundry.github.io/" target="_blank" rel="noopener">Project site</a><a href="https://huggingface.co/datasets/srirxml/ProfileFoundry-Synthetic-Person-Objects" target="_blank" rel="noopener">Dataset</a><a href="https://pypi.org/project/profilefoundry/" target="_blank" rel="noopener">PyPI</a></p>
-          <details><summary>Where it came from</summary><p>Seeing how PANORAMA was used in the real world, we realized that profile generation itself was valuable to other researchers. We extended that framework into ProfileFoundry: internally consistent synthetic people and the accounts, documents and transactions associated with them.</p></details>
+          <details><summary>Where it came from</summary><p>Seeing how PANORAMA was used in the real world, we realized that profile generation itself was valuable to other researchers. We extended that framework into ProfileFoundry: internally consistent synthetic people, and the households, employers, addresses and life events that connect them.</p></details>
         </div>
         <figure class="data"><svg viewBox="0 0 340 133" role="img" aria-label="The average synthetic person has 7.09 life events, 5.19 relationships, 1.67 addresses, 1.35 social handles and 1.12 jobs."><text x="0" y="18">Life events</text><use href="#d0" x="112" y="6"/><use href="#d2" x="130" y="6"/><use href="#d0" x="148" y="6"/><use href="#d2" x="166" y="6"/><use href="#d0" x="184" y="6"/><use href="#d2" x="202" y="6"/><use href="#d0" x="220" y="6"/><svg x="238" y="6" width="0.56" height="15" viewBox="0 0 0.56 15"><use href="#d2"/></svg><text x="340" y="18" class="v" text-anchor="end">7.09</text><text x="0" y="45">Relationships</text><use href="#d1" x="112" y="33"/><use href="#d2" x="130" y="33"/><use href="#d0" x="148" y="33"/><use href="#d2" x="166" y="33"/><use href="#d0" x="184" y="33"/><svg x="202" y="33" width="1.18" height="15" viewBox="0 0 1.18 15"><use href="#d2"/></svg><text x="340" y="45" class="v" text-anchor="end">5.19</text><text x="0" y="72">Addresses</text><use href="#d0" x="112" y="60"/><svg x="130" y="60" width="4.15" height="15" viewBox="0 0 4.15 15"><use href="#d1"/></svg><text x="340" y="72" class="v" text-anchor="end">1.67</text><text x="0" y="99">Social handles</text><use href="#d0" x="112" y="87"/><svg x="130" y="87" width="2.17" height="15" viewBox="0 0 2.17 15"><use href="#d1"/></svg><text x="340" y="99" class="v" text-anchor="end">1.35</text><text x="0" y="126">Jobs</text><use href="#d0" x="112" y="114"/><svg x="130" y="114" width="0.74" height="15" viewBox="0 0 0.74 15"><use href="#d1"/></svg><text x="340" y="126" class="v" text-anchor="end">1.12</text></svg><figcaption>Records behind the average synthetic person</figcaption></figure>
       </article>
@@ -121,9 +121,9 @@
           <h3><a href="https://arxiv.org/abs/2505.12238" target="_blank" rel="noopener">PANORAMA: A Synthetic PII-Laced Dataset for Studying Sensitive Data Memorization in LLMs</a></h3>
           <p>A model that saw a passage once could finish it almost word for word 8.8% of the time. After 25 repeats it was 51.2%, and the kind of page mattered: classified ads stuck far better than social posts. This is the result painted at the top of the page.</p>
           <p class="links"><a href="https://arxiv.org/abs/2505.12238" target="_blank" rel="noopener">arXiv</a><a href="https://panorama-privacy-dataset.github.io/" target="_blank" rel="noopener">Project site</a><a href="https://huggingface.co/datasets/srirxml/PANORAMA-Plus" target="_blank" rel="noopener">Dataset</a><a href="https://github.com/selvamsriram/PANORAMA-DataGen" target="_blank" rel="noopener">GitHub</a></p>
-          <details><summary>How we tested it</summary><p>You can’t study what a model memorizes about real people without endangering real people. PANORAMA is the way around that: 384,789 samples built from 9,674 internally consistent synthetic profiles, rendered into the formats personal information actually arrives in online. We fine-tuned Mistral 7B on the corpus repeated 1, 5, 10 and 25 times, gave it the start of each passage and counted a match when its continuation scored at least 0.8 on ROUGE-L.</p></details>
+          <details><summary>How we tested it</summary><p>You can’t study what a model memorizes about real people without endangering real people. PANORAMA is the way around that: 384,789 samples built from 9,674 internally consistent synthetic profiles, rendered into the formats personal information actually arrives in online. We fine-tuned Mistral 7B on a subset of the corpus, repeated 1, 5, 10 and 25 times, gave it the start of each passage and counted a match when its continuation scored at least 0.8 on ROUGE-L.</p></details>
         </div>
-        <figure class="data"><svg viewBox="0 0 340 150" role="img" aria-label="Share of passages recalled after 1 and 25 repeats: classified ads 4 to 68 percent, blogs and news 8 to 56, forum posts 4 to 52, reviews 16 to 52, social posts 12 to 28."><text x="112" y="12" class="a">0%</text><text x="299" y="12" class="a" text-anchor="middle">68%</text><text x="0" y="37">Classified ads</text><path d="M123.0 32.6H299.0" class="span k"/><circle cx="123.0" cy="32.6" r="3" class="q"/><circle cx="299.0" cy="32.6" r="4.6" class="k"/><text x="0" y="63">Blogs and news</text><path d="M134.0 58.6H266.0" class="span "/><circle cx="134.0" cy="58.6" r="3" class="q"/><circle cx="266.0" cy="58.6" r="4.6" class="f"/><text x="0" y="89">Forum posts</text><path d="M123.0 84.6H255.0" class="span "/><circle cx="123.0" cy="84.6" r="3" class="q"/><circle cx="255.0" cy="84.6" r="4.6" class="f"/><text x="0" y="115">Reviews</text><path d="M156.0 110.6H255.0" class="span "/><circle cx="156.0" cy="110.6" r="3" class="q"/><circle cx="255.0" cy="110.6" r="4.6" class="f"/><text x="0" y="141">Social posts</text><path d="M145.0 136.6H189.0" class="span "/><circle cx="145.0" cy="136.6" r="3" class="q"/><circle cx="189.0" cy="136.6" r="4.6" class="f"/></svg><figcaption>Passages recalled after 1 repeat and after 25, by type of page</figcaption></figure>
+        <figure class="data"><svg viewBox="0 0 340 158" role="img" aria-label="Share of passages recalled after 1 and 25 repeats: classified ads 4 to 68 percent, blog and news comments 8 to 56, forum posts 4 to 52, reviews 16 to 52, social posts 12 to 28."><text x="112" y="12" class="a">0%</text><text x="299" y="12" class="a" text-anchor="middle">68%</text><text x="0" y="37">Classified ads</text><path d="M123.0 32.6H299.0" class="span k"/><circle cx="123.0" cy="32.6" r="3" class="q"/><circle cx="299.0" cy="32.6" r="4.6" class="k"/><text x="0" y="60">Blog and news <tspan x="0" dy="14">comments</tspan></text><path d="M134.0 62.6H266.0" class="span "/><circle cx="134.0" cy="62.6" r="3" class="q"/><circle cx="266.0" cy="62.6" r="4.6" class="f"/><text x="0" y="97">Forum posts</text><path d="M123.0 92.6H255.0" class="span "/><circle cx="123.0" cy="92.6" r="3" class="q"/><circle cx="255.0" cy="92.6" r="4.6" class="f"/><text x="0" y="123">Reviews</text><path d="M156.0 118.6H255.0" class="span "/><circle cx="156.0" cy="118.6" r="3" class="q"/><circle cx="255.0" cy="118.6" r="4.6" class="f"/><text x="0" y="149">Social posts</text><path d="M145.0 144.6H189.0" class="span "/><circle cx="145.0" cy="144.6" r="3" class="q"/><circle cx="189.0" cy="144.6" r="4.6" class="f"/></svg><figcaption>Passages recalled after 1 repeat and after 25, by type of page</figcaption></figure>
       </article>
 
       <p class="aside" id="under-review">More is under double-blind review.</p>
@@ -142,13 +142,13 @@
 
       <article class="entry">
         <div class="when">Now</div>
-        <div class="what"><h3>Bing AI Overviews</h3><p>The AI-written summaries at the top of Bing’s results page. I lead the engineering.</p>
+        <div class="what"><h3>Bing AI Overviews</h3><p>The AI-written summaries at the top of Bing’s results page. I lead engineering for the infrastructure behind them.</p>
           <p class="links"><a href="https://www.bing.com/search?q=bluest%20lake%20in%20the%20usa" target="_blank" rel="noopener">Try it</a></p></div>
       </article>
       <article class="entry">
         <div class="when">Nov 2025</div>
         <div class="what"><h3>Search Mode on Copilot</h3><p>AI answers with prominent citations, and better results when you just want to reach a site. I lead the work that keeps the URLs Copilot surfaces safe, valid and good, using Bing’s safety signals to blunt prompt-injection attacks. My team and I built the backend service behind it.</p>
-          <p class="links"><a href="https://copilot.microsoft.com/?chat-mode=cs" target="_blank" rel="noopener">Try it</a><a href="https://www.microsoft.com/en-us/microsoft-copilot/blog/2025/11/07/bringing-the-best-of-ai-search-to-copilot/" target="_blank" rel="noopener">Announcement</a></p></div>
+          <p class="links"><a href="https://copilot.microsoft.com/?chat-mode=cs" target="_blank" rel="noopener">Try it</a><a href="https://web.archive.org/web/20260208212123/https://www.microsoft.com/en-us/microsoft-copilot/blog/2025/11/07/bringing-the-best-of-ai-search-to-copilot/" target="_blank" rel="noopener">Announcement</a></p></div>
       </article>
       <article class="entry">
         <div class="when">Apr 2025</div>
@@ -165,7 +165,7 @@
           <p class="links"><a href="https://blogs.bing.com/search/July-2024/generativesearch" target="_blank" rel="noopener">Announcement</a></p></div>
         <div class="press">
           <blockquote><p>“Microsoft has launched its answer to Google’s AI-powered search experiences: Bing generative search.”</p><a href="https://techcrunch.com/2024/10/01/microsoft-brings-ai-powered-overviews-to-bing/" target="_blank" rel="noopener">TechCrunch</a></blockquote>
-          <blockquote><p>“Bing search engine is leaning further in to artificial intelligence, with a new test feature that summarizes search results.”</p><a href="https://www.cnet.com/tech/services-and-software/microsoft-follows-google-with-generative-search-but-with-a-twist/" target="_blank" rel="noopener">CNET</a></blockquote>
+          <blockquote><p>“Microsoft’s Bing search engine is leaning further in to artificial intelligence, with a new test feature that summarizes search results for users.”</p><a href="https://www.cnet.com/tech/services-and-software/microsoft-follows-google-with-generative-search-but-with-a-twist/" target="_blank" rel="noopener">CNET</a></blockquote>
         </div>
       </article>
       <article class="entry">
@@ -196,7 +196,7 @@
       </article>
       <article class="entry" id="education">
         <div class="when">M.S. CS</div>
-        <div class="what"><h3>University of Utah</h3><p>Flux Research Group, advised by Robert Ricci. My thesis, <a href="https://www.flux.utah.edu/paper/selvam-thesis" target="_blank" rel="noopener">Switch-Assisted Peer to Peer</a>, puts programmable switches to work reducing trunk traffic inside data centers during multicast.</p></div>
+        <div class="what"><h3>University of Utah</h3><p>Flux Research Group, advised by Robert Ricci. My thesis, <a href="https://www.flux.utah.edu/paper/selvam-thesis" target="_blank" rel="noopener">Switch-Assisted Peer to Peer</a>, puts programmable switches to work loading disk images across CloudLab, cutting server and trunk load by 21 to 96%.</p></div>
       </article>
       <article class="entry">
         <div class="when">2013 to 2018</div>
@@ -229,7 +229,7 @@
         <div class="what">
           <p class="invite">If you’re working on retrieval, tool use, evidence quality or privacy in AI systems, I’d love to hear from you.</p>
           <p class="invite"><a href="mailto:selvamsriram@gmail.com">selvamsriram@gmail.com</a></p>
-          <p class="links"><a href="https://www.linkedin.com/in/sriramselvam/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/selvamsriram" target="_blank" rel="noopener">GitHub</a><a href="https://scholar.google.com/citations?view_op=search_authors&amp;mauthors=Sriram+Selvam" target="_blank" rel="noopener">Google Scholar</a><a href="https://arxiv.org/search/?searchtype=author&amp;query=Selvam%2C+Sriram" target="_blank" rel="noopener">arXiv</a><a href="https://huggingface.co/srirxml" target="_blank" rel="noopener">Hugging Face</a><a href="media/SriramSelvamResumeJan2025.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></p>
+          <p class="links"><a href="https://www.linkedin.com/in/sriramselvam/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/selvamsriram" target="_blank" rel="noopener">GitHub</a><a href="https://scholar.google.com/scholar?q=author%3A%22Sriram+Selvam%22" target="_blank" rel="noopener">Google Scholar</a><a href="https://arxiv.org/search/?searchtype=author&amp;query=Selvam%2C+Sriram" target="_blank" rel="noopener">arXiv</a><a href="https://huggingface.co/srirxml" target="_blank" rel="noopener">Hugging Face</a><a href="media/SriramSelvamResumeJan2025.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></p>
         </div>
       </div>
     </section>
@@ -237,6 +237,6 @@
 
   <footer class="site-footer"><span>© 2026 Sriram Selvam</span><span>Redmond, Washington</span></footer>
   <script src="assets/site.js?v=ad5f63e1"></script>
-  <script type="module" src="assets/home.js?v=2f21be76" onerror="document.querySelector('[data-islet]').classList.add('is-still')"></script>
+  <script type="module" src="assets/home.js?v=320e8ab1" onerror="document.querySelector('[data-islet]').classList.add('is-still')"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 /* Wires the painting to the chart beneath it. */
-import { islet } from './islet.js?v=55beeb08';
+import { islet } from './islet.js?v=19e5111e';
+import { sky } from './stars.js?v=726a2d07';
 
 const plate = document.querySelector('[data-islet]');
 const canvas = plate.querySelector('canvas');
@@ -56,7 +57,7 @@ const fallback = (error) => {
 };
 
 try {
-  const painting = await islet(canvas, { src: 'assets/islet.bin?v=25b95465', still, night: window.siteTheme() === 'dark', onlost: fallback });
+  const painting = await islet(canvas, { src: 'assets/islet.bin?v=25b95465', still, night: window.siteTheme() === 'dark', behind: sky(plate), onlost: fallback });
   painting.recall(STEPS[3].share, { opening: true });
   let lifted = false;
   const paint = (step) => {
@@ -78,12 +79,16 @@ try {
   window.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'mouse') painting.light(event.clientX / window.innerWidth);
   }, { passive: true });
-  let from = null;
-  canvas.addEventListener('pointerdown', (event) => { from = event.clientX; canvas.setPointerCapture(event.pointerId); });
+  let from = null, start = null;
+  canvas.addEventListener('pointerdown', (event) => { from = event.clientX; start = [event.clientX, event.clientY]; canvas.setPointerCapture(event.pointerId); });
   canvas.addEventListener('pointermove', (event) => {
     if (from === null) return;
     painting.turn((event.clientX - from) / canvas.clientWidth);
     from = event.clientX;
+  });
+  canvas.addEventListener('pointerup', (event) => {      // a tap, not a drag
+    if (start && !event.button && Math.hypot(event.clientX - start[0], event.clientY - start[1]) < 6) painting.touch(event.offsetX / canvas.clientWidth, event.offsetY / canvas.clientHeight);
+    start = null;
   });
   for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { from = null; });
 } catch (error) {

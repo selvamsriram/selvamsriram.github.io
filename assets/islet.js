@@ -20,13 +20,40 @@ uniform vec2 lens;               // projection scale x, y
 uniform vec2 shift;
 uniform float laid, total, soft, time, sun, night, live, el, show;
 uniform float shore[64];         // where the lake ends, all the way round
+uniform vec3 rings[4];           // where the lake was touched, and how many seconds ago
+uniform vec4 swim[3];            // each fish: where it is, which way it points, how far along its tail is
 out vec2 st; out vec3 tint; out float alpha, seed, relief;
 
 float hash(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
 vec3 unfold(vec2 e){ e = e * 2. - 1.; vec3 v = vec3(e, 1. - abs(e.x) - abs(e.y)); if (v.z < 0.) v.xy = (1. - abs(v.yx)) * vec2(v.x < 0. ? -1. : 1., v.y < 0. ? -1. : 1.); return normalize(v); }
 float edgeAt(float a){ float k = mod(a / 6.2831853 * 64. + 64., 64.); int i = int(k); return max(3.15 + .2 * sin(a * 7. + 2.6), mix(shore[i], shore[(i + 1) & 63], fract(k))); }
 
+// How the touched lake stands here: which way it slopes, and how high. It bends the reflections.
+vec3 ripple(vec2 w){
+  vec3 sum = vec3(0.);
+  for (int i = 0; i < 4; i++) { float t = rings[i].z; if (t < 0.) continue;
+    vec2 d = w - rings[i].xy; float r = length(d), x = r - .06 - .62 * t, e = exp(-x * x * (x < 0. ? 16. : 60.)) * smoothstep(0., .10, t) * exp(-t * .8) * smoothstep(3.6, 2.4, t);
+    sum += vec3(d / max(r, .001) * -sin(x * 27.), cos(x * 27.)) * e; }
+  return sum;
+}
+
+// A ring on the water is painted too: a bright crest, a dark trough behind it and a fainter crest inside.
+void ringStroke(int j){
+  int part = (j / 40) % 3; vec3 g = rings[j / 120]; float t = g.z; seed = hash(float(j) * .73 + 4.1);
+  float R = .06 + .62 * t - (part == 0 ? 0. : part == 1 ? .06 : .20) + .03 * (hash(seed * 31.) - .5), a = (float(j % 40) + .7 * (seed - .5)) / 40. * 6.2831853;
+  vec3 out3 = vec3(cos(a), 0., sin(a)), d = vec3(-out3.z, 0., out3.x), q = vec3(g.x, 0., g.y) + out3 * R; vec2 s = vec2(dot(d, right), dot(d, up)), w = vec2(dot(out3, right), dot(out3, up));
+  float depth = dot(q.xz, normalize(fwd.xz)), fade = smoothstep(0., .10, t) * exp(-t * .62) * smoothstep(3.6, 2.0, t);
+  alpha = mix(1.45, 1., night) * fade * (part == 0 ? .66 : part == 1 ? .38 : .30) * mix(.18, 1., smoothstep(.25, .95, abs(dot(d, right)))) * smoothstep(.10 + .20 * t, .40 + .20 * t, hash(seed * 57.) + .12);      // it breaks up as it spreads
+  bool gone = t < 0. || R < .09 || alpha < .02 || depth > 2.2 || depth < -2.9 || length(q.xz) > edgeAt(atan(q.z, q.x)) - .12 - .3 * seed;
+  vec2 dir = normalize(s), nor = vec2(-dir.y, dir.x), size = vec2(max(.05, R * .157 * (1.1 + 1.3 * seed)) * length(s), (part == 1 ? .046 : .027) * max(.42, length(w)) * (.6 + .8 * seed));
+  vec3 rel = q - eye; float z = dot(rel, fwd); size = size / z * .5;
+  vec3 col = part == 1 ? mix(vec3(.16, .33, .36), vec3(.010, .022, .034), night) : mix(vec3(1.35, 1.5, 1.5), vec3(.20, .28, .41), night);
+  tint = pow(1. - exp(-col * mix(1.28, 1.9, night)), vec3(1. / 2.2)); relief = .1; st = corner;
+  gl_Position = gone ? vec4(9., 9., 9., 1.) : vec4((vec2(dot(rel, right), dot(rel, up)) / z + dir * corner.x * size.x + nor * (corner.y * size.y - .10 * size.x * corner.x * corner.x * sign(dot(nor, w)))) * lens + shift, 0., 1.);
+}
+
 void main(){
+  if (aId >= 2000000u) { ringStroke(int(aId - 2000000u)); return; }
   bool mirror = aId >= 1000000u;
   uint id = mirror ? aId - 1000000u : aId;
   ivec2 at = ivec2(int(id % ${ROW}u) * ${TEXELS}, int(id / ${ROW}u));
@@ -55,7 +82,7 @@ void main(){
 
   vec3 q = mirror ? vec3(p.x, -p.y, p.z) : p, m = mirror ? vec3(n.x, -n.y, n.z) : n, d = mirror ? vec3(t.x, -t.y, t.z) : t;
   vec3 view = normalize(eye - q);
-  vec2 dir, size; float flatness = 0.;
+  vec2 dir, size;
   bool water = kind == ${WATER} || kind == ${GLINT};
   if (water) {
     q += right * live * .020 * sin(time * .5 + seed * 6.3 + q.z * 5.);
@@ -66,9 +93,8 @@ void main(){
     float w = .5 + .5 * sin(time * (.4 + seed * .7) + seed * 80.);
     if (kind == ${GLINT}) alpha = pow(w, 3.) * .8;
   } else if (kind == ${FISH}) {                        // round and round, never in a hurry
-    float k = float(member), u = p.y, beat = time * (4.2 + .5 * k) + k * 2.1, at = time * .125 + 5.35 - k * 2.09 + .16 * sin(time * .21 + k * 2.);
-    vec2 home = vec2(2.04, 1.40), loop = vec2(.56, .60) * (1. - .09 * k);
-    vec2 middle = home + loop * vec2(cos(at), sin(at)), way = normalize(loop * vec2(-sin(at), cos(at))), side = vec2(-way.y, way.x);
+    float k = float(member), u = p.y, beat = swim[member].w;
+    vec2 middle = swim[member].xy, way = vec2(cos(swim[member].z), sin(swim[member].z)), side = vec2(-way.y, way.x);
     float sway = u * u * (.018 * sin(u * 5. + k) + live * .034 * sin(u * 5. - beat)), lean = 2. * u * (.018 * sin(u * 5. + k) + live * .034 * sin(u * 5. - beat));
     vec2 off = way * p.x / 8. + side * (p.z / 8. + sway), run = way * t.x + side * (t.z - lean * 3. * t.x);
     vec3 away = normalize(vec3(fwd.x, 0., fwd.z));       // tipped a little towards us, as painters do
@@ -107,13 +133,13 @@ void main(){
   if (mirror) {                                        // what the lake makes of it
     float k = eye.y / (eye.y - q.y); vec3 w = eye + rel * k; float r = length(w.xz), e = edgeAt(atan(w.z, w.x));
     float front = dot(w.xz, normalize(fwd.xz)); if (r > e + .3 - .5 * seed || front < -3.25) down = 0.;
-    float deep = p.y;
-    q += right * (.012 + .030 * deep) * (sin(w.z * 21. + time * 1.1 * live + seed * 1.5) + .6 * sin(w.z * 47. - time * 1.7 * live)) + right * (seed - .5) * (.05 + .07 * deep);
+    float deep = p.y; vec3 bent = ripple(w.xz);
+    q += right * (.012 + .030 * deep) * (sin(w.z * 21. + time * 1.1 * live + seed * 1.5) + .6 * sin(w.z * 47. - time * 1.7 * live)) + right * (seed - .5) * (.05 + .07 * deep) + right * bent.x * .20 + up * bent.z * .13;
     rel = q - eye;
     dir = normalize(mix(dir * sign(dir.x + .0001), vec2(1., 0.), .86));
     size = vec2(max(size.x, size.y) * (1.10 + .7 * seed), max(min(size.x, size.y) * .82, .018));
     vec3 lake = mix(vec3(.105, .205, .225), vec3(.008, .018, .030), night);
-    col = mix(col * vec3(.66, .78, .80), lake, .30 + .10 * deep);
+    col = mix(col * vec3(.66, .78, .80), lake, .30 + .10 * deep) * (1. + .34 * dot(bent.xy, normalize(fwd.xz)) + .14 * bent.z);
     alpha = (.86 - .16 * deep) * smoothstep(e + .5, e - .1, r);
   }
 
@@ -425,7 +451,7 @@ const unpack = (buffer) => {
   return { data, rows, count, N, pos, form, ranks, shore };
 };
 
-export async function islet(canvas, { src, recall = .512, night = false, still = false, yaw = 0, onlost } = {}) {
+export async function islet(canvas, { src, recall = .512, night = false, still = false, yaw = 0, behind, onlost } = {}) {
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
   if (!gl) throw new Error('WebGL2 is unavailable');
   const response = await fetch(src);
@@ -456,8 +482,8 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
   gl.enableVertexAttribArray(idAt); gl.vertexAttribDivisor(idAt, 1); gl.vertexAttribIPointer(idAt, 1, gl.UNSIGNED_INT, 0, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  // Back to front, in five passes: the lake, what swims in it, what it reflects, its glints, then the islet.
-  const BUCKETS = 8192, order = new Uint32Array(count * 2), keys = new Uint16Array(count), tally = new Uint32Array(BUCKETS + 1);
+  // Back to front, in five passes: the lake, what it reflects, what swims in it, its glints, then the islet.
+  const BUCKETS = 8192, order = new Uint32Array(count * 2 + 480), keys = new Uint16Array(count), tally = new Uint32Array(BUCKETS + 1);
   const [lake, fish, mirrored, glints, solid] = [[], [], [], [], []];       // [stroke, how far to pull it forward]
   for (let i = 0; i < count; i++) {
     const kind = form[i] & 15, layer = form[i] >> 4;
@@ -469,7 +495,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
       if (layer < 3 || i % 3 === 0) mirrored.push([i, -layer * .05]);
     }
   }
-  const passes = [[lake, 1, 4.2, 33.6, 0], [fish, 0, 0, 5, 0], [mirrored, -1, 3.5, 7, 1000000], [glints, 1, 4.2, 8.4, 0], [solid, 1, 3.5, 7, 0]]
+  const passes = [[lake, 1, 4.2, 33.6, 0], [mirrored, -1, 3.5, 7, 1000000], [fish, 0, 0, 5, 0], [glints, 1, 4.2, 8.4, 0], [solid, 1, 3.5, 7, 0]]
     .map(([list, flip, near, range, flag]) => ({ ids: Uint32Array.from(list, (x) => x[0]), pull: Float32Array.from(list, (x) => x[1] + near), flip, range, flag }));
   let drawn = 0;
   const eye = [0, 0, 0], right = [0, 0, 0], up = [0, 0, 0], fwd = [0, 0, 0];
@@ -497,26 +523,52 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
       const n = tally[BUCKETS];
       for (let j = 0; j < ids.length; j++) if (keys[j] < BUCKETS) order[drawn + tally[keys[j]]++] = ids[j] + flag;
       drawn += n;
+      if (flag) for (let j = 0; j < 480; j++) order[drawn++] = 2000000 + j;      // the rings lie on the reflections, under the fish and the stones
     }
     gl.bufferData(gl.ARRAY_BUFFER, order.subarray(0, drawn), gl.DYNAMIC_DRAW);
   };
 
   const state = { yaw, turn: yaw, el: .235, laid: recall, opening: null, show: 0, showTo: 0, recall, night: night ? 1 : 0, nightTo: night ? 1 : 0, sun: 1.2, sunTo: 1.2 };
   let quality = 1, pace = .033, wipes = null;
+  const rings = new Float32Array(12).fill(-1), swim = new Float32Array(12), school = [0, 1, 2].map(() => ({ off: [0, 0], dash: [0, 0], lean: 0, tail: 0 }));
+  // Round and round, never in a hurry, until the lake is touched. Then they dash off, turn along the shore and drift home.
+  const steer = (time, dt) => school.forEach((one, k) => {
+    const a = time * .125 + 5.35 - k * 2.09 + .16 * Math.sin(time * .21 + k * 2), size = 1 - .09 * k, { off, dash } = one;
+    const x = 2.04 + .56 * size * Math.cos(a), z = 1.40 + .60 * size * Math.sin(a), vx = -.07 * size * Math.sin(a), vz = .075 * size * Math.cos(a), heading = Math.atan2(vz, vx);
+    if (dt) {
+      const px = x + off[0], pz = z + off[1], r = Math.hypot(px, pz), e = Math.hypot(px / 1.9, pz / 1.05), sideX = -px / 3.61, sideZ = -pz / 1.1025, s = Math.hypot(sideX, sideZ);
+      for (const [ox, oz, near] of [[px / r, pz / r, (r - 2.3) / .4], [sideX / s, sideZ / s, (1.45 - e) / .3]]) {     // the shore and the stone: turn along them, and keep the speed
+        const into = dash[0] * ox + dash[1] * oz, much = Math.max(0, Math.min(1, near)); if (into <= 0 || !much) continue;
+        const was = Math.hypot(...dash); dash[0] -= ox * into * much; dash[1] -= oz * into * much;
+        const is = Math.hypot(...dash) || 1; dash[0] *= was / is; dash[1] *= was / is;
+      }
+      const speed = Math.hypot(...dash), calm = .5 * Math.max(0, 1 - speed * 2.5), sx = dash[0] - off[0] * calm, sz = dash[1] - off[1] * calm;
+      off[0] += sx * dt; off[1] += sz * dt; dash[0] *= Math.exp(-dt * 1.9); dash[1] *= Math.exp(-dt * 1.9);
+      const turn = Math.atan2(vz + sz, vx + sx) - heading - one.lean;
+      one.lean += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * (2 + 5 * speed)));
+      one.tail += dt * Math.min(16, 15 * Math.hypot(sx, sz));
+    }
+    const flat = Math.hypot(fwd[0], fwd[2]), nx = fwd[0] / flat, nz = fwd[2] / flat;
+    const r = Math.hypot(x + off[0], z + off[1]), hold = (r > 2.4 ? 2.8 - .4 * Math.exp((2.4 - r) / .4) : r) / r, hx = (x + off[0]) * hold, hz = (z + off[1]) * hold, deep = hx * nx + hz * nz;     // never past the painted edge, all the way round
+    const kept = deep > 1.5 ? 1.9 - .4 * Math.exp((1.5 - deep) / .4) : deep < -2.3 ? -2.65 + .35 * Math.exp((deep + 2.3) / .35) : deep;
+    swim.set([hx + nx * (kept - deep), hz + nz * (kept - deep), heading + one.lean, time * (4.2 + .5 * k) + k * 2.1 + one.tail], k * 4);
+  });
   let sortedYaw = NaN, sortedEl = NaN;
   const resize = () => {
     const ratio = Math.min(devicePixelRatio || 1, 2) * quality, w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     return [w, h];
   };
-  const draw = (time, due = true) => {
+  const draw = (time, due = true, dt = 0) => {
     const [w, h] = resize();
     if (!w || !h) return;
     aim(state.yaw, state.el);
+    steer(time, dt);
     if (Math.abs(state.yaw - sortedYaw) > .012 || Math.abs(state.el - sortedEl) > .012 || !drawn || state.laid !== state.recall || state.stale) { sort(); sortedYaw = state.yaw; sortedEl = state.el; state.stale = state.laid !== state.recall; }
     const halfW = (canvas.clientWidth < 760 ? 3.4 : 3.95) / DISTANCE, halfH = 2.22 / DISTANCE, fit = Math.min(w / halfW, h / halfH);
     const picture = { due, paint: () => paint(time, w, h, fit) };
     if (state.opening === null) { wipes?.dispose(); wipes = null; picture.paint(); } else (wipes ??= wiper(gl)).draw(w, h, fit, state.opening, state.night, picture);
+    behind?.(state, time, fit / 22 * canvas.clientWidth / w, still);
   };
   const paint = (time, w, h, fit) => {
     gl.useProgram(program);
@@ -526,6 +578,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     gl.uniform1f(at.laid, state.laid); gl.uniform1f(at.show, state.show); gl.uniform1f(at.soft, Math.max(1, Math.min(420, Math.abs(state.recall - state.laid) * N)));   // at rest, every stroke is finished
     gl.uniform1f(at.time, time); gl.uniform1f(at.sun, state.sun); gl.uniform1f(at.night, state.night);
     gl.uniform1f(at.live, still ? 0 : 1); gl.uniform1f(at.el, state.el);
+    gl.uniform3fv(at.rings, rings); gl.uniform4fv(at.swim, swim);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, strip.length / 2, drawn);
   };
 
@@ -548,7 +601,8 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     state.sun += (state.sunTo - state.sun) * (1 - Math.exp(-dt * 2.2));
     const due = state.opening === null || now - painted > 30;
     if (due) painted = now;
-    draw(clock, due);
+    for (let i = 2; i < 12; i += 3) if (rings[i] >= 0 && (rings[i] += dt) > 3.6) rings[i] = -1;
+    draw(clock, due, dt);
     frame = requestAnimationFrame(tick);
   };
   const wake = () => { if (!frame && !still) frame = requestAnimationFrame(tick); };
@@ -571,6 +625,21 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     night(on) { state.nightTo = on ? 1 : 0; if (still) now(); else wake(); },
     reveal(on) { state.showTo = on ? 1 : 0; if (still) now(); else wake(); },
     light(x) { state.sunTo = 1.2 + (x - .5) * 1.6; if (!still) wake(); },
+    // The lake was touched, at a point across and down the canvas from 0 to 1.
+    touch(across, down) {
+      if (still || state.opening !== null) return;
+      const { clientWidth: w, clientHeight: h } = canvas, fit = Math.min(w * DISTANCE / (w < 760 ? 3.4 : 3.95), h * DISTANCE / 2.22), a = (across * 2 - 1) * w / fit, b = (1 - down * 2) * h / fit;
+      const ray = fwd.map((x, k) => x + right[k] * a + up[k] * b), far = -eye[1] / ray[1], x = eye[0] + ray[0] * far, z = eye[2] + ray[2] * far;
+      if (far < 0 || Math.hypot(x, z) > 3.2 || (x / 1.9) ** 2 + (z / 1.05) ** 2 < 1) return;      // the sky, or the stone
+      let slot = 0; for (let i = 0; i < 12; i += 3) { if (rings[i + 2] < 0) { slot = i; break; } if (rings[i + 2] > rings[slot + 2]) slot = i; }
+      rings.set([x, z, 0], slot);
+      school.forEach(({ dash }, k) => {
+        const dx = swim[k * 4] - x, dz = swim[k * 4 + 1] - z, d = Math.hypot(dx, dz) || .01, fright = 2.6 * Math.max(0, 1 - d / 2.1) ** .7;
+        dash[0] += dx / d * fright; dash[1] += dz / d * fright;
+        const s = Math.hypot(...dash); if (s > 2.4) { dash[0] *= 2.4 / s; dash[1] *= 2.4 / s; }
+      });
+      wake();
+    },
     turn(dx) { state.turn -= dx * 4; spin = spin * .6 - dx * 4 * 9; if (still) now(); else wake(); },
   };
 }

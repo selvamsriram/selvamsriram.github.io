@@ -49,9 +49,10 @@ F['profile']=svg(y-8,'The average synthetic person has 7.09 life events, 5.19 re
 # PANORAMA by content type: table 1, 1x against 25x
 b=[];X=lambda v:112+v*2.75
 b+= [t(X(0),12,'0%','a'),t(X(68),12,'68%','a','middle')]; y=26
-for name,a,z,cls in [('Classified ads',4,68,'k'),('Blogs and news',8,56,''),('Forum posts',4,52,''),('Reviews',16,52,''),('Social posts',12,28,'')]:
-    b.append(t(0,y+11,name)); b.append(f'<path d="M{X(a):.1f} {y+6.6}H{X(z):.1f}" class="span {cls}"/><circle cx="{X(a):.1f}" cy="{y+6.6}" r="3" class="q"/><circle cx="{X(z):.1f}" cy="{y+6.6}" r="4.6" class="{cls or "f"}"/>'); y+=26
-F['panorama']=svg(y-6,'Share of passages recalled after 1 and 25 repeats: classified ads 4 to 68 percent, blogs and news 8 to 56, forum posts 4 to 52, reviews 16 to 52, social posts 12 to 28.',b)
+for name,a,z,cls in [('Classified ads',4,68,'k'),('Blog and news comments',8,56,''),('Forum posts',4,52,''),('Reviews',16,52,''),('Social posts',12,28,'')]:
+    one,_,two=name.rpartition(' '); long=len(name)>16; y+=4*long                 # too long for its column: two lines, and a little more room
+    b.append(f'<text x="0" y="{y+4:g}">{one} <tspan x="0" dy="14">{two}</tspan></text>' if long else t(0,y+11,name)); b.append(f'<path d="M{X(a):.1f} {y+6.6}H{X(z):.1f}" class="span {cls}"/><circle cx="{X(a):.1f}" cy="{y+6.6}" r="3" class="q"/><circle cx="{X(z):.1f}" cy="{y+6.6}" r="4.6" class="{cls or "f"}"/>'); y+=26+4*long
+F['panorama']=svg(y-6,'Share of passages recalled after 1 and 25 repeats: classified ads 4 to 68 percent, blog and news comments 8 to 56, forum posts 4 to 52, reviews 16 to 52, social posts 12 to 28.',b)
 if __name__ == '__main__':
     import sys
     print(F[sys.argv[1]])

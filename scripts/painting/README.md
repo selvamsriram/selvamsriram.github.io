@@ -44,6 +44,15 @@ stays white. So the `ZIGZAG` turns sit near the picture's outline. Move them if 
 `score` in `islet.cpp` isn't in the file either. It only fixes the order strokes are handled in, and with it
 which random number each one gets, so changing a score reshuffles the invented picture.
 
+**The night sky.** Dark mode has stars, drawn by `assets/stars.js` on a canvas of its own behind the painting.
+They are the real ones around Polaris, down to magnitude 4.5, from the Yale Bright Star Catalogue (`bsc5p` at
+NASA's HEASARC). They follow the painting's rule: at 51.2%, that share of the stars is where it should be and
+the rest are made up. The original has the Big Dipper on the left and Cassiopeia on the right. They come out
+brightest first once the brush has left, and dragging the islet turns the sky around Polaris.
+
+**The ripple.** Click or tap the lake and a ring of 120 strokes spreads from there, bending the reflections it
+crosses, while the fish dash off and then drift home. Up to four rings at once. Dragging still turns the islet.
+
 **The file.** Records are grouped by kind, sorted by place and stored one field at a time, which is what
 makes them compress well. Fir sprays, grass tufts and leaf clusters are stored once, and `assets/islet.js`
 grows the small strokes from them. The count in `kids()` has to match `kidsOf()` there. The four stops are
