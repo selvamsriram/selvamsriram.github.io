@@ -133,7 +133,7 @@ details li::marker { color: var(--ink-soft); }
   .hero-text { position: relative; z-index: 2; order: -1; padding-top: var(--air); pointer-events: none; }
   .hero h1 { font-size: clamp(23px, 6.7vw, 28px); line-height: 1.2; letter-spacing: -.024em; }
   .hero-text p { margin-top: 12px; font-size: 15.5px; line-height: 1.5; }
-  .plate { height: clamp(280px, calc(100svh - var(--bar) - var(--air) - 278px), 94vw); }
+  .plate { height: var(--plate, clamp(280px, calc(100svh - var(--bar) - var(--air) - 278px), 94vw)); }      /* home.js holds it once it is known */
   .plate img { object-fit: cover; }
   .plate canvas, .plate canvas:active { cursor: default; touch-action: auto; }
 

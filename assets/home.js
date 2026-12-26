@@ -59,6 +59,22 @@ const squash = () => {
 squash();
 phone.addEventListener('change', squash);
 
+// On a phone the painting is sized to the screen, once. Some apps make the page taller when their own bar slips away, and the
+// islet must not grow with it. Only turning the phone changes the width, and only that measures again.
+const root = document.documentElement;
+let width = 0, moved = false;
+const measure = () => {
+  if (moved && window.innerWidth === width) return;
+  width = window.innerWidth;
+  for (const name of ['--air', '--plate']) root.style.removeProperty(name);
+  if (!phone.matches) return;
+  const air = getComputedStyle(document.querySelector('.hero-text')).paddingTop, tall = getComputedStyle(document.querySelector('.hero .plate')).height;
+  root.style.setProperty('--air', air); root.style.setProperty('--plate', tall);
+};
+measure();
+window.addEventListener('resize', measure);
+for (const type of ['pointerdown', 'scroll']) window.addEventListener(type, () => { moved = true; }, { once: true, passive: true });      // until then, the app may still be settling
+
 // On a phone the page ends on the original. It is this same painting, carried down there and back, so nothing is drawn twice.
 const carry = (down) => {
   if (down === ending.contains(plate)) return false;
