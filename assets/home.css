@@ -135,6 +135,7 @@ details li::marker { color: var(--ink-soft); }
   .hero-text p { margin-top: 12px; font-size: 15.5px; line-height: 1.5; }
   .plate { height: clamp(280px, calc(100svh - var(--bar) - var(--air) - 278px), 94vw); }
   .plate img { object-fit: cover; }
+  .plate canvas, .plate canvas:active { cursor: default; touch-action: auto; }
 
   .recall { display: flex; flex-direction: column; max-width: none; padding-top: 14px; }
   .recall figcaption { display: contents; }
@@ -180,8 +181,14 @@ details li::marker { color: var(--ink-soft); }
   .line strong { font-size: 19px; line-height: 1.28; }
   .line .when { padding-bottom: 2px; }
   .aside { margin-top: 16px; }
-  .contact { padding-bottom: 40px; }
+  .contact { padding-bottom: 0; }
   .contact .links a { padding: 8px 0; }
+
+  /* the page closes as it opened, with words in the sky above the islet: the real one this time */
+  .ending { padding: 6px var(--edge) 0; }
+  .ending .plate { height: 92vw; }
+  .ending figcaption { padding-top: 14px; color: var(--heading); font-size: 19px; line-height: 1.36; opacity: 0; transition: opacity 1.6s ease 1.5s; }
+  .ending.is-original figcaption { opacity: 1; }
 
   /* the menu, by the thumb */
   .site-header { position: fixed; z-index: 20; inset: auto 0 -3px; max-width: none; height: calc(var(--bar) + 3px); padding: 0 calc(var(--edge) - 10px) calc(env(safe-area-inset-bottom, 0px) + 3px); border-top: 1px solid var(--rule); background: var(--paper); }

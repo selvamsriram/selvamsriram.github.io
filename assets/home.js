@@ -1,5 +1,5 @@
 /* Wires the painting to the chart beneath it. */
-import { islet } from './islet.js?v=3a991e54';
+import { islet } from './islet.js?v=82015dc5';
 import { sky } from './stars.js?v=726a2d07';
 
 const plate = document.querySelector('[data-islet]');
@@ -22,6 +22,7 @@ const ORIGINAL = 'A painting of a small rocky islet with firs and an orange mapl
 const chart = panel.querySelector('.recall-chart');
 const caption = panel.querySelector('[data-recall-text]');
 const reveal = panel.querySelector('[data-reveal]');
+const ending = document.querySelector('[data-ending]'), slot = ending.querySelector('.plate');
 const stops = Array.from(panel.querySelectorAll('.recall-stops circle'));
 const ticks = Array.from(panel.querySelectorAll('.recall-ticks text'));
 const marker = panel.querySelector('.recall-now');
@@ -58,10 +59,20 @@ const squash = () => {
 squash();
 phone.addEventListener('change', squash);
 
+// On a phone the page ends on the original. It is this same painting, carried down there and back, so nothing is drawn twice.
+const carry = (down) => {
+  if (down === ending.contains(plate)) return false;
+  const here = document.createComment('');
+  plate.replaceWith(here); slot.replaceWith(plate); here.replaceWith(slot);
+  return true;
+};
+ending.hidden = !phone.matches;
+
 const fallback = (error) => {
   if (plate.classList.contains('is-still')) return;
   console.warn('The painting is showing as a still image.', error);
   plate.classList.add('is-still');
+  carry(false); ending.hidden = true;
   for (const [time, src] of [['day', 'assets/islet-day.webp?v=3b3cdf13'], ['night', 'assets/islet-night.webp?v=a594cab2']]) {
     const image = new Image(1800, 960);
     image.className = `on-${time}`;
@@ -117,7 +128,7 @@ try {
   let from = null, start = null;
   canvas.addEventListener('pointerdown', (event) => { from = event.clientX; start = [event.clientX, event.clientY]; canvas.setPointerCapture(event.pointerId); });
   canvas.addEventListener('pointermove', (event) => {
-    if (from === null) return;
+    if (from === null || phone.matches) return;
     painting.turn((event.clientX - from) / canvas.clientWidth);
     from = event.clientX;
   });
@@ -126,6 +137,27 @@ try {
     start = null;
   });
   for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { from = null; });
+
+  // It arrives as it was remembered. Once it is in view, the original takes its place.
+  let whole = still, settle = 0;
+  const label = () => canvas.setAttribute('aria-label', whole ? ORIGINAL : RECALLED);
+  const finish = () => { whole = true; label(); ending.classList.add('is-original'); painting.recall(1, { slow: true }); };
+  const move = (down) => {
+    if (!carry(down)) return;
+    if (down) { painting.reveal(false); painting.recall(whole ? 1 : STEPS[3].share, { jump: true }); label(); }
+    else { show(shown); painting.reveal(lifted); painting.recall(STEPS[shown].share, { jump: true }); }
+  };
+  ending.classList.toggle('is-original', whole);
+  new IntersectionObserver(([entry]) => move(phone.matches && entry.isIntersecting), { rootMargin: '60% 0px' }).observe(ending);
+  new IntersectionObserver(([entry]) => {
+    clearTimeout(settle);
+    if (entry.isIntersecting && !whole) settle = setTimeout(finish, 1500);       // long enough to notice the fish
+  }, { threshold: .7 }).observe(ending);
+  phone.addEventListener('change', () => {
+    ending.hidden = !phone.matches;
+    if (!phone.matches) move(false);
+    painting.state.turn = phone.matches ? .5 : 0;
+  });
 } catch (error) {
   fallback(error);
 }

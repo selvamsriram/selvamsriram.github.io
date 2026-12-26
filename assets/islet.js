@@ -500,7 +500,8 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
   let drawn = 0;
   const eye = [0, 0, 0], right = [0, 0, 0], up = [0, 0, 0], fwd = [0, 0, 0];
   const DISTANCE = 11, target = [0, .84, 0];
-  const reach = () => (canvas.clientWidth <= 560 ? 2.42 : canvas.clientWidth < 760 ? 3.4 : 3.95) / DISTANCE;     // half the width of the view: a phone stands closer
+  const near = () => canvas.clientWidth <= 560;         // on a phone the view is closer, and holds still
+  const reach = () => (near() ? 2.42 : canvas.clientWidth < 760 ? 3.4 : 3.95) / DISTANCE;     // half the width of the view
   const aim = (a, e) => {
     const ce = Math.cos(e), se = Math.sin(e), ca = Math.cos(a), sa = Math.sin(a);
     fwd[0] = -sa * ce; fwd[1] = -se; fwd[2] = -ca * ce;
@@ -529,7 +530,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     gl.bufferData(gl.ARRAY_BUFFER, order.subarray(0, drawn), gl.DYNAMIC_DRAW);
   };
 
-  const state = { yaw, turn: yaw, el: .235, laid: recall, opening: null, show: 0, showTo: 0, recall, night: night ? 1 : 0, nightTo: night ? 1 : 0, sun: 1.2, sunTo: 1.2 };
+  const state = { yaw, turn: yaw, el: .235, laid: recall, opening: null, show: 0, showTo: 0, recall, haste: 2.4, night: night ? 1 : 0, nightTo: night ? 1 : 0, sun: 1.2, sunTo: 1.2 };
   let quality = 1, pace = .033, wipes = null;
   const rings = new Float32Array(12).fill(-1), swim = new Float32Array(12), school = [0, 1, 2].map(() => ({ off: [0, 0], dash: [0, 0], lean: 0, tail: 0 }));
   // Round and round, never in a hurry, until the lake is touched. Then they dash off, turn along the shore and drift home.
@@ -593,11 +594,11 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     pace += (dt - pace) * .06;                            // too much for this device: use a smaller canvas
     if (pace > .055 && quality > .5) { quality *= .75; pace = .033; }
     if (state.opening !== null) { state.opening += Math.min(dt, .034); if (state.opening >= OPENING) state.opening = null; }   // a slow start skips nothing
-    state.laid += (state.recall - state.laid) * (1 - Math.exp(-dt * 2.4));
+    state.laid += (state.recall - state.laid) * (1 - Math.exp(-dt * state.haste));
     if (Math.abs(state.recall - state.laid) < .0008) state.laid = state.recall;
     state.show += (state.showTo - state.show) * (1 - Math.exp(-dt * 4));
     state.turn += spin * dt; spin *= Math.exp(-dt * 3.2);
-    state.yaw = state.turn + .09 * Math.sin(clock * .11);
+    state.yaw = state.turn + (near() ? 0 : .09 * Math.sin(clock * .11));
     state.night += (state.nightTo - state.night) * (1 - Math.exp(-dt * 3.4));
     state.sun += (state.sunTo - state.sun) * (1 - Math.exp(-dt * 2.2));
     const due = state.opening === null || now - painted > 30;
@@ -616,10 +617,10 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
 
   return {
     canvas, state, draw, count,
-    recall(share, { opening: first = false } = {}) {
-      state.recall = share;
+    recall(share, { opening: first = false, jump = false, slow = false } = {}) {
+      state.recall = share; state.haste = slow ? 1.1 : 2.4;
       if (still) return now();
-      if (document.hidden || first) now();                // never an empty canvas while paused
+      if (document.hidden || first || jump) now();                // never an empty canvas while paused
       if (first) state.opening = 0;
       wake();
     },
