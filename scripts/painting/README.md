@@ -65,5 +65,5 @@ in `STOPS` in both files, and in `assets/home.js`. They come from PANORAMA, tabl
 `figures.py` holds the numbers behind the research figures and prints the SVG in `index.html`:
 
 ```sh
-python3 figures.py citechoice   # or search, matrix, profile, panorama
+python3 figures.py citechoice   # or hunch, search, matrix, profile, panorama
 ```

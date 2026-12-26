@@ -30,7 +30,7 @@
 .recall-ticks text { fill: var(--ink-soft); font-size: 14px; }
 .recall-ticks .is-on { fill: var(--heading); font-weight: 500; }
 .recall figcaption { margin-top: 8px; font-size: 15px; line-height: 1.5; }
-.recall figcaption p:first-child { min-height: 4.5em; }
+.recall figcaption p:first-child { min-height: 6em; }
 .recall .links { margin-top: 6px; font-size: 15px; }
 .recall button { padding: 0; border: 0; background: none; color: var(--heading); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--underline); text-underline-offset: .25em; cursor: pointer; transition: text-decoration-color .2s ease; }
 .recall button:hover { text-decoration-color: var(--maple); }
@@ -42,6 +42,7 @@
 .entry { display: grid; grid-template-columns: 148px minmax(0, 1fr) 340px; gap: 0 56px; padding: 34px 0; scroll-margin-top: 12px; }
 .when { color: var(--ink-soft); font-size: 15px; line-height: 1.5; padding-top: 3px; }
 .when span { display: block; }
+.seen::first-letter { text-transform: uppercase; }
 .what { max-width: 40em; }
 .entry h3 { font-size: 20px; line-height: 1.32; letter-spacing: -.012em; }
 .entry h3 a { text-decoration-color: transparent; }
@@ -105,7 +106,7 @@ details li::marker { color: var(--ink-soft); }
   .hero-foot { grid-template-columns: minmax(0, 1fr); padding-top: 22px; }
   .hero h1 { font-size: 25px; }
   .recall { max-width: 380px; }
-  .recall figcaption p:first-child { min-height: 4.5em; }
+  .recall figcaption p:first-child { min-height: 6em; }
   .recall button, .recall .links a { padding: 8px 0; }
   .band { padding-top: 88px; }
   .band h2 { margin-bottom: 8px; }

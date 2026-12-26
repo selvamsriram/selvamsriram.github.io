@@ -21,7 +21,7 @@
   <link rel="preload" href="assets/islet.bin?v=25b95465" as="fetch" crossorigin>
   <link rel="modulepreload" href="assets/islet.js?v=19e5111e">
   <link rel="stylesheet" href="assets/site.css?v=555e7c97">
-  <link rel="stylesheet" href="assets/home.css?v=5a50bcdd">
+  <link rel="stylesheet" href="assets/home.css?v=baba3c61">
   <noscript><style>.plate canvas { display: none; }</style></noscript>
 </head>
 <body>
@@ -63,7 +63,7 @@
             </svg>
             <input type="range" min="0" max="4" step="1" value="3" aria-label="Times the model has seen the text" aria-valuetext="25 times, 51.2% recalled">
           </div>
-          <figcaption><p data-recall-text><strong>51.2%</strong> of the original is here, the share of passages a model could finish almost word for word after 25 repeats. The rest is made up.</p><p class="links"><button type="button" data-reveal hidden>Show what it made up</button><a href="#panorama">From PANORAMA</a></p></figcaption>
+          <figcaption><p data-recall-text><strong>51.2%</strong> of the original is here, the share of passages a model could finish almost word for word after 25 repeats in its training data. The rest is made up.</p><p class="links"><button type="button" data-reveal hidden>Show what it made up</button><a href="#panorama">From PANORAMA</a></p></figcaption>
         </figure>
       </div>
     </section>
@@ -71,12 +71,23 @@
     <section class="band" id="research" aria-labelledby="research-title">
       <h2 id="research-title">Research</h2>
 
+      <article class="entry" id="a-good-hunch">
+        <div class="when">Dec 2026</div>
+        <div class="what">
+          <h3><a href="https://arxiv.org/abs/2612.40000" target="_blank" rel="noopener">A Good Hunch: Search Agents Write Part of the Answer Before They See a Result</a></h3>
+          <p>In 34% to 61% of sessions, depending on the model, a search agent’s first queries already hold a number from the answer. Chance is 5% to 10%. The search then hands numbers back whether they match the answer (99%) or not (92%), so seeing one come back proves little.</p>
+          <p class="links"><a href="https://arxiv.org/abs/2612.40000" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.40000" target="_blank" rel="noopener">PDF</a><a href="https://github.com/selvamsriram/a-good-hunch" target="_blank" rel="noopener">GitHub</a></p>
+          <details><summary>How we tested it</summary><p>Four models answered 75 everyday questions with live web search, in 1,499 recorded sessions. We followed each number an agent brought, from its first queries to the results to its final answer, and checked it against a reference answer written separately from web sources, which the agent never saw. Nine in ten of the numbers that matched reached the final answer. An evaluation that credits the search with them is crediting the agent’s own hunch.</p></details>
+        </div>
+        <figure class="data"><svg viewBox="0 0 340 104" role="img" aria-label="Share of sessions whose first queries hold a number from the answer, against chance: GPT-6 Luna 34 percent against 5, GPT-6.1 Terra 54 against 9, GPT-6.2 Sol 61 against 10, GPT-6.2 Astra 61 against 9."><text x="0" y="17">GPT-6 Luna</text><path d="M124.8 12.6H206.6" class="span"/><circle cx="124.8" cy="12.6" r="3" class="q"/><circle cx="206.6" cy="12.6" r="4.6" class="k"/><text x="340" y="17" class="v" text-anchor="end">34%</text><text x="0" y="43">GPT-6.1 Terra</text><path d="M137.8 38.6H260.9" class="span"/><circle cx="137.8" cy="38.6" r="3" class="q"/><circle cx="260.9" cy="38.6" r="4.6" class="k"/><text x="340" y="43" class="v" text-anchor="end">54%</text><text x="0" y="69">GPT-6.2 Sol</text><path d="M140.0 64.6H279.9" class="span"/><circle cx="140.0" cy="64.6" r="3" class="q"/><circle cx="279.9" cy="64.6" r="4.6" class="k"/><text x="340" y="69" class="v" text-anchor="end">61%</text><text x="0" y="95">GPT-6.2 Astra</text><path d="M137.4 90.6H278.5" class="span"/><circle cx="137.4" cy="90.6" r="3" class="q"/><circle cx="278.5" cy="90.6" r="4.6" class="k"/><text x="340" y="95" class="v" text-anchor="end">61%</text></svg><figcaption>Sessions whose first queries hold a number from the answer. The small dot is chance.</figcaption></figure>
+      </article>
+
       <article class="entry" id="citechoice">
-        <div class="when">Sep 2026</div>
+        <div class="when">Sep 2026<span class="seen">covered by <a href="https://www.searchenginejournal.com/ai-citation-test-finds-source-order-matters-less-than-it-looks/589806/" target="_blank" rel="noopener">Search Engine Journal</a> and&nbsp;more</span></div>
         <div class="what">
           <h3><a href="https://arxiv.org/abs/2609.15164" target="_blank" rel="noopener">CITECHOICE: A Causal Audit of How Document Presentation Redistributes Citation Credit in Agentic Search</a></h3>
           <p>Give an agent the same facts from the same page and it cites the page more often when the text is structured than when it’s prose: 0.50 more citations per answer (95% CI 0.20 to 0.84). Whether the page gets cited at all is still inconclusive.</p>
-          <p class="links"><a href="https://arxiv.org/abs/2609.15164" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2609.15164" target="_blank" rel="noopener">PDF</a></p>
+          <p class="links"><a href="https://arxiv.org/abs/2609.15164" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2609.15164" target="_blank" rel="noopener">PDF</a><a href="https://citechoice.github.io/" target="_blank" rel="noopener">Project site</a></p>
           <details><summary>How we tested it</summary><p>CITECHOICE replays agentic search transcripts while varying document order and presentation, across 113 pairs grouped into 89 families. Human review validates 103 pairs. Controlled reordering has smaller effects than observational rank differences suggest. Repeated decoding of 30 frozen families changes 15% of binary citation decisions, so citation evaluation has to account for generation noise.</p></details>
         </div>
         <figure class="data"><svg viewBox="0 0 340 110" role="img" aria-label="Structured text adds 0.50 citations per answer, 95% interval 0.20 to 0.84. The chance of being cited at all rises 4.5 points, interval minus 1.4 to 10.4, which includes zero."><path d="M128 6V86" class="zero"/><text x="128" y="106" class="a" text-anchor="middle">No effect</text><text x="0" y="29">Times cited</text><path d="M161.3 24H268.0" class="ci k"/><circle cx="211.3" cy="24" r="5" class="k"/><text x="340" y="29" class="v" text-anchor="end">+0.50</text><text x="0" y="69">Cited at all</text><path d="M109.2 64H268.0" class="ci f"/><circle cx="188.6" cy="64" r="5" class="f"/><text x="340" y="69" class="v" text-anchor="end">+4.5 pts</text></svg><figcaption>Effect of structured text, with 95% intervals. Only the first clears zero.</figcaption></figure>
@@ -237,6 +248,6 @@
 
   <footer class="site-footer"><span>© 2026 Sriram Selvam</span><span>Redmond, Washington</span></footer>
   <script src="assets/site.js?v=ad5f63e1"></script>
-  <script type="module" src="assets/home.js?v=320e8ab1" onerror="document.querySelector('[data-islet]').classList.add('is-still')"></script>
+  <script type="module" src="assets/home.js?v=f63b3ad4" onerror="document.querySelector('[data-islet]').classList.add('is-still')"></script>
 </body>
 </html>

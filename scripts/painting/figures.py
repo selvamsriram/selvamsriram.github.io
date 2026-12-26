@@ -53,6 +53,11 @@ for name,a,z,cls in [('Classified ads',4,68,'k'),('Blog and news comments',8,56,
     one,_,two=name.rpartition(' '); long=len(name)>16; y+=4*long                 # too long for its column: two lines, and a little more room
     b.append(f'<text x="0" y="{y+4:g}">{one} <tspan x="0" dy="14">{two}</tspan></text>' if long else t(0,y+11,name)); b.append(f'<path d="M{X(a):.1f} {y+6.6}H{X(z):.1f}" class="span {cls}"/><circle cx="{X(a):.1f}" cy="{y+6.6}" r="3" class="q"/><circle cx="{X(z):.1f}" cy="{y+6.6}" r="4.6" class="{cls or "f"}"/>'); y+=26+4*long
 F['panorama']=svg(y-6,'Share of passages recalled after 1 and 25 repeats: classified ads 4 to 68 percent, blog and news comments 8 to 56, forum posts 4 to 52, reviews 16 to 52, social posts 12 to 28.',b)
+# A Good Hunch: figure 3b, sessions whose first turn holds a gold number (strict), against chance, by model in order of price
+b=[];y=6;X=lambda v:112+v*2.75
+for name,chance,seen in [('GPT-6 Luna',4.65,34.40),('GPT-6.1 Terra',9.38,54.13),('GPT-6.2 Sol',10.19,61.07),('GPT-6.2 Astra',9.24,60.53)]:
+    b.append(t(0,y+11,name)); b.append(f'<path d="M{X(chance):.1f} {y+6.6:g}H{X(seen):.1f}" class="span"/><circle cx="{X(chance):.1f}" cy="{y+6.6:g}" r="3" class="q"/><circle cx="{X(seen):.1f}" cy="{y+6.6:g}" r="4.6" class="k"/>'); b.append(t(340,y+11,f'{seen:.0f}%','v','end')); y+=26
+F['hunch']=svg(y-6,'Share of sessions whose first queries hold a number from the answer, against chance: GPT-6 Luna 34 percent against 5, GPT-6.1 Terra 54 against 9, GPT-6.2 Sol 61 against 10, GPT-6.2 Astra 61 against 9.',b)
 if __name__ == '__main__':
     import sys
     print(F[sys.argv[1]])

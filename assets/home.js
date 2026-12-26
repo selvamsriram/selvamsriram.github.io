@@ -9,7 +9,7 @@ const input = panel.querySelector('[type=range]');
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Overall soft match rate, PANORAMA table 1. The last stop is the original itself.
-const said = (seen) => `of the original is here, the share of passages a model could finish almost word for word after ${seen}.`;
+const said = (seen) => `of the original is here, the share of passages a model could finish almost word for word after ${seen} in its training data.`;
 const STEPS = [
   { share: .088, value: '8.8%', times: 'Seen once', text: said('seeing them once') },
   { share: .352, value: '35.2%', times: 'Seen 5 times', text: said('5 repeats') },
