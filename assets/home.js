@@ -1,5 +1,5 @@
 /* Wires the painting to the chart beneath it. */
-import { islet } from './islet.js?v=19e5111e';
+import { islet } from './islet.js?v=3a991e54';
 import { sky } from './stars.js?v=726a2d07';
 
 const plate = document.querySelector('[data-islet]');
@@ -7,6 +7,7 @@ const canvas = plate.querySelector('canvas');
 const panel = document.querySelector('[data-recall]');
 const input = panel.querySelector('[type=range]');
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = window.matchMedia('(max-width: 560px)');
 
 // Overall soft match rate, PANORAMA table 1. The last stop is the original itself.
 const said = (seen) => `of the original is here, the share of passages a model could finish almost word for word after ${seen} in its training data.`;
@@ -18,6 +19,7 @@ const STEPS = [
   { share: 1, value: '', times: 'The original', text: 'This is the original.' },
 ];
 const ORIGINAL = 'A painting of a small rocky islet with firs and an orange maple, standing in a still lake.', RECALLED = canvas.getAttribute('aria-label');
+const chart = panel.querySelector('.recall-chart');
 const caption = panel.querySelector('[data-recall-text]');
 const reveal = panel.querySelector('[data-reveal]');
 const stops = Array.from(panel.querySelectorAll('.recall-stops circle'));
@@ -29,6 +31,7 @@ let shown = -1;
 const show = (step) => {
   shown = step;
   const { value, times, text } = STEPS[step], original = step === LAST;
+  caption.classList.toggle('is-original', original);
   marker.style.cx = `${stops[step].getAttribute('cx')}px`;
   marker.style.cy = `${stops[step].getAttribute('cy')}px`;
   ticks.forEach((tick, index) => tick.classList.toggle('is-on', index === step));
@@ -40,6 +43,20 @@ const show = (step) => {
   input.setAttribute('aria-valuetext', value ? `${times}, ${value} recalled` : times);
 };
 show(3);
+
+// The same curve on a phone, at seven tenths of the height, so the painting and its slider share the screen.
+const plot = [['.recall-axis', 'd'], ['.recall-line', 'd'], ['.recall-rest', 'd'], ['circle', 'cy'], ['text', 'y'], ['svg', 'viewBox']]
+  .flatMap(([part, name]) => Array.from(chart.querySelectorAll(part), (mark) => [mark, name, mark.getAttribute(name)]));
+const squash = () => {
+  const low = (y) => +(12 + (y - 12) * .7).toFixed(1);
+  for (const [mark, name, drawn] of plot) {
+    mark.setAttribute(name, !phone.matches ? drawn : name === 'viewBox' ? '0 4 340 100' : name === 'y' ? 98 : name === 'cy' ? low(drawn)
+      : drawn.replace(/(\d) ([\d.]+)/g, (_, x, y) => `${x} ${low(y)}`));
+  }
+  show(shown);
+};
+squash();
+phone.addEventListener('change', squash);
 
 const fallback = (error) => {
   if (plate.classList.contains('is-still')) return;
@@ -57,7 +74,7 @@ const fallback = (error) => {
 };
 
 try {
-  const painting = await islet(canvas, { src: 'assets/islet.bin?v=25b95465', still, night: window.siteTheme() === 'dark', behind: sky(plate), onlost: fallback });
+  const painting = await islet(canvas, { src: 'assets/islet.bin?v=25b95465', still, yaw: phone.matches ? .5 : 0, night: window.siteTheme() === 'dark', behind: sky(plate), onlost: fallback });
   painting.recall(STEPS[3].share, { opening: true });
   let lifted = false;
   const paint = (step) => {
@@ -73,8 +90,26 @@ try {
     if (shown === LAST) return paint(3);
     lifted = !lifted;
     paint(shown);
+    if (phone.matches && plate.getBoundingClientRect().top < 0) plate.scrollIntoView();
   });
   input.addEventListener('input', () => paint(Number(input.value)));
+  // On a phone the whole chart is the slider. A finger moves it once it goes sideways, or on a tap; up or down is the page scrolling.
+  let held = null, begun = 0, moving = false;
+  const grip = (event) => {
+    const box = chart.querySelector('svg').getBoundingClientRect(), far = (stop) => Math.abs(stop.getAttribute('cx') - (event.clientX - box.left) / box.width * 340);
+    const step = stops.reduce((best, stop, index) => (far(stop) < far(stops[best]) ? index : best), 0);
+    moving = true; chart.classList.add('is-held');
+    if (step !== shown) paint(step);
+  };
+  const release = () => { held = null; moving = false; chart.classList.remove('is-held'); };
+  chart.addEventListener('pointerdown', (event) => {
+    if (!phone.matches) return;
+    held = event.pointerId; chart.setPointerCapture(held); begun = event.clientX;
+    if (event.pointerType === 'mouse') grip(event);
+  });
+  chart.addEventListener('pointermove', (event) => { if (event.pointerId === held && (moving || Math.abs(event.clientX - begun) > 4)) grip(event); });
+  chart.addEventListener('pointerup', (event) => { if (event.pointerId === held) grip(event); release(); });
+  chart.addEventListener('pointercancel', release);
   window.addEventListener('themechange', () => painting.night(window.siteTheme() === 'dark'));
   window.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'mouse') painting.light(event.clientX / window.innerWidth);

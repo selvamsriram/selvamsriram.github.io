@@ -500,6 +500,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
   let drawn = 0;
   const eye = [0, 0, 0], right = [0, 0, 0], up = [0, 0, 0], fwd = [0, 0, 0];
   const DISTANCE = 11, target = [0, .84, 0];
+  const reach = () => (canvas.clientWidth <= 560 ? 2.42 : canvas.clientWidth < 760 ? 3.4 : 3.95) / DISTANCE;     // half the width of the view: a phone stands closer
   const aim = (a, e) => {
     const ce = Math.cos(e), se = Math.sin(e), ca = Math.cos(a), sa = Math.sin(a);
     fwd[0] = -sa * ce; fwd[1] = -se; fwd[2] = -ca * ce;
@@ -565,7 +566,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     aim(state.yaw, state.el);
     steer(time, dt);
     if (Math.abs(state.yaw - sortedYaw) > .012 || Math.abs(state.el - sortedEl) > .012 || !drawn || state.laid !== state.recall || state.stale) { sort(); sortedYaw = state.yaw; sortedEl = state.el; state.stale = state.laid !== state.recall; }
-    const halfW = (canvas.clientWidth < 760 ? 3.4 : 3.95) / DISTANCE, halfH = 2.22 / DISTANCE, fit = Math.min(w / halfW, h / halfH);
+    const halfW = reach(), halfH = 2.22 / DISTANCE, fit = Math.min(w / halfW, h / halfH);
     const picture = { due, paint: () => paint(time, w, h, fit) };
     if (state.opening === null) { wipes?.dispose(); wipes = null; picture.paint(); } else (wipes ??= wiper(gl)).draw(w, h, fit, state.opening, state.night, picture);
     behind?.(state, time, fit / 22 * canvas.clientWidth / w, still);
@@ -628,7 +629,7 @@ export async function islet(canvas, { src, recall = .512, night = false, still =
     // The lake was touched, at a point across and down the canvas from 0 to 1.
     touch(across, down) {
       if (still || state.opening !== null) return;
-      const { clientWidth: w, clientHeight: h } = canvas, fit = Math.min(w * DISTANCE / (w < 760 ? 3.4 : 3.95), h * DISTANCE / 2.22), a = (across * 2 - 1) * w / fit, b = (1 - down * 2) * h / fit;
+      const { clientWidth: w, clientHeight: h } = canvas, fit = Math.min(w / reach(), h * DISTANCE / 2.22), a = (across * 2 - 1) * w / fit, b = (1 - down * 2) * h / fit;
       const ray = fwd.map((x, k) => x + right[k] * a + up[k] * b), far = -eye[1] / ray[1], x = eye[0] + ray[0] * far, z = eye[2] + ray[2] * far;
       if (far < 0 || Math.hypot(x, z) > 3.2 || (x / 1.9) ** 2 + (z / 1.05) ** 2 < 1) return;      // the sky, or the stone
       let slot = 0; for (let i = 0; i < 12; i += 3) { if (rings[i + 2] < 0) { slot = i; break; } if (rings[i + 2] > rings[slot + 2]) slot = i; }

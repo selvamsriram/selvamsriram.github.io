@@ -1,6 +1,7 @@
 /* The homepage. Three columns throughout: when, what, and what it looks like. */
 
 .defs { position: absolute; }
+:root { --edge: max(clamp(20px, 4.2vw, 60px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 
 /* ---- the painting ---- */
 .hero { max-width: 1320px; margin: 0 auto; padding: 0 var(--edge); }
@@ -118,4 +119,76 @@ details li::marker { color: var(--ink-soft); }
   .data, .press { grid-column: 1; }
   .aside { margin-left: 0; }
   .portrait { margin-bottom: 18px; }
+}
+
+/* ---- on a phone ----
+   Who I am, whole, in the sky above the islet. Then the painting with its result, and rows that open. */
+@media (max-width: 560px) {
+  :root { --edge: 20px; --bar: calc(52px + env(safe-area-inset-bottom, 0px)); --air: clamp(48px, 9.5svh, 88px); }
+  html { scroll-padding-top: 8px; }
+  body { padding-bottom: var(--bar); }
+
+  .hero { display: flex; flex-direction: column; }
+  .hero-foot { display: contents; }
+  .hero-text { position: relative; z-index: 2; order: -1; padding-top: var(--air); pointer-events: none; }
+  .hero h1 { font-size: clamp(23px, 6.7vw, 28px); line-height: 1.2; letter-spacing: -.024em; }
+  .hero-text p { margin-top: 12px; font-size: 15.5px; line-height: 1.5; }
+  .plate { height: clamp(280px, calc(100svh - var(--bar) - var(--air) - 278px), 94vw); }
+  .plate img { object-fit: cover; }
+
+  .recall { display: flex; flex-direction: column; max-width: none; padding-top: 14px; }
+  .recall figcaption { display: contents; }
+  .recall figcaption p:first-child { min-height: 92px; font-size: 15px; line-height: 1.5; }
+  .recall figcaption p.is-original { padding-top: 9px; color: var(--heading); font-size: 19px; line-height: 1.36; }
+  .recall strong { margin-right: .06em; font-size: 32px; font-weight: 500; line-height: 1; letter-spacing: -.03em; }
+  .recall-chart { order: 1; margin: 2px -8px 0; padding: 0 8px 4px; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .recall-chart input { pointer-events: none; }
+  .recall-now { stroke: var(--maple); stroke-opacity: 0; stroke-width: 14; transition: cx .32s cubic-bezier(.3, .8, .3, 1), cy .32s cubic-bezier(.3, .8, .3, 1), stroke-opacity .2s; }
+  .recall-chart.is-held .recall-now { stroke-opacity: .22; }
+  .recall .links { order: 2; font-size: 15.5px; }
+  .recall button, .recall .links a { padding: 11px 0; }
+
+  .band { padding-top: 76px; }
+  .band h2 { margin-bottom: 10px; }
+  .fold { border-top: 1px solid var(--rule); }
+  .fold:last-of-type { border-bottom: 1px solid var(--rule); }
+  .fold h3 { font: inherit; letter-spacing: 0; }
+  .fold-top { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 0 20px; align-items: center; width: 100%; min-height: 60px; padding: 15px 0; border: 0; background: none; color: var(--ink-soft); font: 400 15px/1.4 var(--font); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fold-top b { display: block; color: var(--heading); font-size: 19px; font-weight: 500; line-height: 1.28; letter-spacing: -.014em; }
+  .fold-top b + span { display: block; margin-top: 3px; text-wrap: pretty; }
+  .fold-top i { justify-self: end; font-style: normal; white-space: nowrap; }
+  .fold .mini { grid-column: 2; justify-self: end; margin: 0; }
+  .mini svg { transition: opacity .16s; }
+  .is-open > h3 .mini svg { opacity: 0; transition: none; }
+  .fold-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .42s cubic-bezier(.3, .7, .2, 1), visibility 0s .42s; }
+  .is-open > .fold-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .42s cubic-bezier(.3, .7, .2, 1), visibility 0s; }
+  .fold-body > div { overflow: clip; overflow-clip-margin: 6px; min-height: 0; }
+  .fold-body > div > * { opacity: 0; transition: opacity .25s; }
+  .is-open > .fold-body > div > * { opacity: 1; transition: opacity .4s .1s; }
+  .fold-body > div > .data, .is-open > .fold-body > div > .data { opacity: 1; transition: none; }
+  .fold-body > div::after { content: ""; display: block; height: 22px; }
+  .fold .data { max-width: none; margin: 10px 0 16px; padding: 0; }
+  .fold .data text, .fold .data figcaption { opacity: 0; transition: opacity .2s; }
+  .is-open .data text, .is-open .data figcaption { opacity: 1; transition: opacity .4s .22s; }
+  .fold .when { padding: 0 0 8px; }
+  .fold .press { margin-top: 18px; max-width: none; }
+  .fold .links a, .fold summary { padding: 7px 0; }
+  .fold .links { margin-top: 6px; }
+  .fold details { margin-top: 0; }
+  .fold .portrait { margin: 0; }
+  .line { border-top: 1px solid var(--rule); padding: 15px 0; }
+  .line strong { font-size: 19px; line-height: 1.28; }
+  .line .when { padding-bottom: 2px; }
+  .aside { margin-top: 16px; }
+  .contact { padding-bottom: 40px; }
+  .contact .links a { padding: 8px 0; }
+
+  /* the menu, by the thumb */
+  .site-header { position: fixed; z-index: 20; inset: auto 0 -3px; max-width: none; height: calc(var(--bar) + 3px); padding: 0 calc(var(--edge) - 10px) calc(env(safe-area-inset-bottom, 0px) + 3px); border-top: 1px solid var(--rule); background: var(--paper); }
+  .site-name { display: none; }
+  .site-header nav { justify-content: space-between; gap: 0; width: 100%; max-width: 460px; margin: 0 auto; }
+  .site-header nav a, .site-header nav a[href$="#contact"] { display: grid; place-items: center; min-width: 44px; height: 51px; padding: 0 10px; font-size: 15.5px; -webkit-tap-highlight-color: transparent; }
+  .site-header nav a[aria-current] { font-weight: 500; }
+  .site-header [data-theme-toggle] { width: 44px; height: 44px; margin: 0; }
+  .site-footer { padding-bottom: 28px; }
 }
